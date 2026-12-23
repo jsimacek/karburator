@@ -1,0 +1,156 @@
+name: lab_bench
+description: "Combo 2 (One-Chip Lab Bench): 2x 10BASE-T + FS-USB + CAN + I2C + UART-RX (8/8 cores, 12/12 pins)"
+
+irq_mask: all
+
+pads:
+  uio0:                  # Eth0 TX_P
+    core: 0
+    sig: tx_d
+    drive: core_oe
+  uio1:                  # Eth0 TX_N
+    core: 0
+    sig: side0
+    drive: core_oe
+  uo6:                   # Eth1 TX_P
+    core: 2
+    sig: tx_d
+    drive: push_pull
+  uo7:                   # Eth1 TX_N
+    core: 2
+    sig: side0
+    drive: push_pull
+  uio3:                  # USB D+
+    core: 4
+    sig: tx_d
+    drive: core_oe
+  uio4:                  # USB D-
+    core: 4
+    sig: side0
+    drive: core_oe
+  uio5:                  # CAN TX
+    core: 5
+    sig: tx_d
+    drive: open_drain
+  uio6:                  # I2C SDA
+    core: 6
+    sig: tx_d
+    drive: open_drain
+  uio7:                  # I2C SCL
+    core: 6
+    sig: side0
+    drive: open_drain
+
+cores:
+  - id: 0
+    name: eth0_tx
+    program: ../programs/eth10b_tx.asm
+    clk_div: 0
+    exec:
+      hs_phy: true
+    buffer: tx_only
+    phy:
+      mode: 10base_t
+      lsb_first: true
+      bit_div: 3
+      idle_timeout: 18
+      diff_tx: true
+
+  - id: 1
+    name: eth0_rx
+    program: ../programs/eth10b_rx.asm
+    clk_div: 0
+    pins:
+      rx: uio2
+    exec:
+      hs_phy: true
+    buffer: rx_only
+    phy:
+      mode: 10base_t
+      lsb_first: true
+      bit_div: 6
+      idle_timeout: 18
+
+  - id: 2
+    name: eth1_tx
+    program: ../programs/eth10b_tx.asm
+    clk_div: 0
+    exec:
+      hs_phy: true
+    buffer: tx_only
+    phy:
+      mode: 10base_t
+      lsb_first: true
+      bit_div: 3
+      idle_timeout: 18
+      diff_tx: true
+
+  - id: 3
+    name: eth1_rx
+    program: ../programs/eth10b_rx.asm
+    clk_div: 0
+    pins:
+      rx: ui6
+    exec:
+      hs_phy: true
+    buffer: rx_only
+    phy:
+      mode: 10base_t
+      lsb_first: true
+      bit_div: 6
+      idle_timeout: 18
+
+  - id: 4
+    name: usb_fs
+    program: ../programs/usb_fs.asm
+    clk_div: 0
+    pins:
+      rx: uio3
+    exec:
+      hs_phy: true
+    buffer: split
+    phy:
+      mode: usb
+      crc: crc16
+      lsb_first: true
+      bit_div: 5
+      idle_timeout: 15
+      diff_tx: true
+
+  - id: 5
+    name: can_tx
+    program: ../programs/can_tx.asm
+    clk_div: 0
+    pins:
+      rx: uio5
+    exec:
+      hs_phy: true
+    cond:
+      status_sel: arb_lost
+    buffer: split
+    phy:
+      mode: can
+      crc: crc15
+      arb_loss: true
+      bit_div: 60
+      idle_timeout: 120
+
+  - id: 6
+    name: i2c_master
+    program: ../programs/i2c_master.asm
+    tick_hz: 400000
+    pins:
+      rx: uio6
+    exec:
+      side_bits: 1
+    buffer: split
+
+  - id: 7
+    name: uart_rx
+    program: ../programs/uart_rx.asm
+    tick_hz: 230400
+    pins:
+      rx: ui7
+    exec:
+      in_shift: right
+    buffer: rx_only

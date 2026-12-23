@@ -1,0 +1,106 @@
+name: ts_capture
+description: "Combo 4: 10BASE-T + UART + SPI + shared 16-bit TS edge capture (16.7 ns, input fan-out on uio2)"
+
+irq_mask:
+  - eth0_tx
+  - eth0_rx
+  - uart_tx
+  - uart_rx
+  - spi_master
+  - ts_capture
+
+timestamp:
+  enabled: true
+  prescaler: 1           # set exactly one of: prescaler | period_ns | freq_hz
+
+pads:
+  uio0:                  # Eth0 TX_P
+    core: 0
+    sig: tx_d
+    drive: core_oe
+  uio1:                  # Eth0 TX_N
+    core: 0
+    sig: side0
+    drive: core_oe
+  uo6:                   # UART TX
+    core: 2
+    sig: tx_d
+    drive: push_pull
+  uio3:                  # SPI MOSI
+    core: 4
+    sig: tx_d
+    drive: push_pull
+  uio4:                  # SPI SCLK
+    core: 4
+    sig: side0
+    drive: push_pull
+  uio5:                  # SPI CS_N
+    core: 4
+    sig: side1
+    drive: push_pull
+
+cores:
+  - id: 0
+    name: eth0_tx
+    program: ../programs/eth10b_tx.asm
+    clk_div: 0
+    exec:
+      hs_phy: true
+    buffer: tx_only
+    phy:
+      mode: 10base_t
+      lsb_first: true
+      bit_div: 3
+      idle_timeout: 18
+      diff_tx: true
+
+  - id: 1
+    name: eth0_rx
+    program: ../programs/eth10b_rx.asm
+    clk_div: 0
+    pins:
+      rx: uio2
+    exec:
+      hs_phy: true
+    buffer: rx_only
+    phy:
+      mode: 10base_t
+      lsb_first: true
+      bit_div: 6
+      idle_timeout: 18
+
+  - id: 2
+    name: uart_tx
+    program: ../programs/uart_tx.asm
+    tick_hz: 230400
+    exec:
+      out_shift: right
+    buffer: tx_only
+
+  - id: 3
+    name: uart_rx
+    program: ../programs/uart_rx.asm
+    tick_hz: 230400
+    pins:
+      rx: ui6
+    exec:
+      in_shift: right
+    buffer: rx_only
+
+  - id: 4
+    name: spi_master
+    program: ../programs/spi_master.asm
+    tick_hz: 20000000
+    pins:
+      rx: ui7
+    exec:
+      side_bits: 2
+    buffer: split
+
+  - id: 5
+    name: ts_capture
+    program: ../programs/ts_capture.asm
+    clk_div: 0
+    pins:
+      rx: uio2           # free input fan-out shares Eth0 RX pad
+    buffer: rx_only

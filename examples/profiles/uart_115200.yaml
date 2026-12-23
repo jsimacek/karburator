@@ -1,0 +1,31 @@
+name: uart_115200
+description: Standalone UART 8N1 TX + RX at 115200 baud (60 MHz clock, pure PIO)
+
+irq_mask:
+  - uart_tx
+  - uart_rx
+
+pads:
+  uo6:
+    core: 0
+    sig: tx_d
+    drive: push_pull
+
+cores:
+  - id: 0
+    name: uart_tx
+    program: ../programs/uart_tx.asm
+    tick_hz: 230400      # 2 ticks per bit -> clk_div = 259 (0.16% err)
+    exec:
+      out_shift: right   # LSB-first
+    buffer: tx_only
+
+  - id: 1
+    name: uart_rx
+    program: ../programs/uart_rx.asm
+    tick_hz: 230400      # 2x bit rate -> clk_div = 259
+    pins:
+      rx: ui6
+    exec:
+      in_shift: right    # LSB-first
+    buffer: rx_only

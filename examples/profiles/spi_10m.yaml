@@ -1,0 +1,30 @@
+name: spi_10m
+description: Single-core SPI Master Mode 0 at 10 MHz SCLK (SIDE_BITS=2)
+
+irq_mask:
+  - spi_master
+
+pads:
+  uio0:                  # MOSI
+    core: 0
+    sig: tx_d
+    drive: push_pull
+  uio1:                  # SCLK
+    core: 0
+    sig: side0
+    drive: push_pull
+  uio2:                  # CS_N
+    core: 0
+    sig: side1
+    drive: push_pull
+
+cores:
+  - id: 0
+    name: spi_master
+    program: ../programs/spi_master.asm
+    tick_hz: 20000000    # 20 MHz tick -> 10 MHz SCLK (clk_div = 2)
+    pins:
+      rx: ui7            # MISO
+    exec:
+      side_bits: 2
+    buffer: split

@@ -1,0 +1,26 @@
+name: i2c_100k
+description: I2C Standard-Mode (100 kHz) open-drain master byte TX + ACK sample
+
+irq_mask:
+  - i2c_master
+
+pads:
+  uio0:                  # SDA
+    core: 0
+    sig: tx_d
+    drive: open_drain
+  uio1:                  # SCL
+    core: 0
+    sig: side0
+    drive: open_drain
+
+cores:
+  - id: 0
+    name: i2c_master
+    program: ../programs/i2c_master.asm
+    tick_hz: 400000      # 4 ticks per SCL bit -> 100 kHz (clk_div = 149)
+    pins:
+      rx: uio0           # read back physical SDA for ACK
+    exec:
+      side_bits: 1
+    buffer: split
