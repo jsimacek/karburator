@@ -1,0 +1,62 @@
+# Tiny Tapeout project information
+project:
+  title:        "Karburator"      # Project title
+  author:       "Jirka"      # Your name
+  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  description:  "Multi-protocol programmable IO & PHY emulator ASIC (8 cores, 8x 64x16 SRAM)"      # One line description of what your project does
+  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
+  clock_hz:     60000000       # Clock frequency in Hz (or 0 if not applicable)
+
+  # How many tiles your design occupies? A single tile is about 202x155 uM.
+  tiles: "8x4"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2, 8x2, 3x4, 4x4, 5x4, 6x4 or 8x4
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_karburator"
+
+  # List your project's source files here.
+  # Source files must be in ./src and you must list each source file separately, one per line.
+  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  source_files:
+    - "project.v"
+    - "core_pair.v"
+    - "core.v"
+    - "hs_phy.v"
+    - "circ_buf_pair.v"
+    - "qspi_slave.v"
+    - "pin_crossbar.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
+pinout:
+  # Inputs
+  ui[0]: "qspi_io_in[0]"
+  ui[1]: "qspi_io_in[1]"
+  ui[2]: "qspi_io_in[2]"
+  ui[3]: "qspi_io_in[3]"
+  ui[4]: "qspi_sclk"
+  ui[5]: "qspi_cs_n"
+  ui[6]: "proto_in[0]"
+  ui[7]: "proto_in[1]"
+
+  # Outputs
+  uo[0]: "qspi_io_out[0]"
+  uo[1]: "qspi_io_out[1]"
+  uo[2]: "qspi_io_out[2]"
+  uo[3]: "qspi_io_out[3]"
+  uo[4]: "irq"
+  uo[5]: "rdy"
+  uo[6]: "proto_out[0]"
+  uo[7]: "proto_out[1]"
+
+  # Bidirectional pins
+  uio[0]: "proto_io[0]"
+  uio[1]: "proto_io[1]"
+  uio[2]: "proto_io[2]"
+  uio[3]: "proto_io[3]"
+  uio[4]: "proto_io[4]"
+  uio[5]: "proto_io[5]"
+  uio[6]: "proto_io[6]"
+  uio[7]: "proto_io[7]"
+
+# Do not change!
+yaml_version: 6
