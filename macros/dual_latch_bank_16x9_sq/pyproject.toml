@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dual-latch-steps"
+version = "0.1.0"
+description = "LibreLane plugin step for pre-routing fixed regular Metal3 buses in dual_latch_bank_16x9."
+
+[project.entry-points."librelane.steps"]
+"Karburator.PreRouteOdbPy" = "dual_latch_steps:PreRouteOdbPy"
+"Karburator.PreRouteTcl" = "dual_latch_steps:PreRouteTcl"

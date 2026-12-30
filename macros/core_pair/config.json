@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "OpenROAD.GeneratePDN": "Karburator.GeneratePDN",
+      "+Karburator.GeneratePDN": "Karburator.PostPdnOdbPy",
+      "+Karburator.PostPdnOdbPy": "Karburator.AddPgStraps",
+      "+Karburator.AddPgStraps": "Karburator.CheckPowerGrid",
+      "+Odb.AddRoutingObstructions": "Karburator.AddMacroLayerObs",
+      "Odb.RemoveRoutingObstructions": "Karburator.RemoveMacroLayerObs",
+      "+Odb.CustomIOPlacement": "Karburator.AddPlacementBlockages",
+      "+OpenROAD.STAMidPNR-3": "Karburator.PreRouteOdbPy"
+    }
+  },
+  "PRE_ROUTE_PY": "dir::pre_route_sram_clk.py",
+  "POST_PDN_PY": "dir::post_pdn.py",
+  "PG_STRAPS": [
+    {"net": "VGND", "layer": "Metal4", "box": "9.72 0.40 10.92 4.06", "reason": "Extend VGND M4 stripe to bottom abutment bus"},
+    {"net": "VGND", "layer": "Metal4", "box": "54.68 0.40 55.88 4.06", "reason": "Extend VGND M4 stripe to bottom abutment bus"},
+    {"net": "VGND", "layer": "Metal4", "box": "324.44 0.40 325.64 4.06", "reason": "Extend VGND M4 stripe to bottom abutment bus"},
+    {"net": "VGND", "layer": "Metal4", "box": "369.40 0.40 370.60 4.06", "reason": "Extend VGND M4 stripe to bottom abutment bus"},
+    {"net": "VPWR", "layer": "Metal4", "box": "12.72 2.00 13.92 4.06", "reason": "Extend VPWR M4 stripe to bottom abutment bus"},
+    {"net": "VPWR", "layer": "Metal4", "box": "57.68 2.00 58.88 4.06", "reason": "Extend VPWR M4 stripe to bottom abutment bus"},
+    {"net": "VPWR", "layer": "Metal4", "box": "327.44 2.00 328.64 4.06", "reason": "Extend VPWR M4 stripe to bottom abutment bus"},
+    {"net": "VPWR", "layer": "Metal4", "box": "372.40 2.00 373.60 4.06", "reason": "Extend VPWR M4 stripe to bottom abutment bus"},
+    {
+      "net": "VGND",
+      "layer": "Metal3",
+      "box": "0.00 0.40 400.32 1.60",
+      "connect_layer": "Metal4",
+      "via_name": "Via3_s",
+      "expose_bpin": true,
+      "reason": "Full-width bottom-edge VGND Metal3 abutment bus flush to #W/#E (frees top corridor)"
+    },
+    {
+      "net": "VPWR",
+      "layer": "Metal3",
+      "box": "0.00 2.00 400.32 3.20",
+      "connect_layer": "Metal4",
+      "via_name": "Via3_s",
+      "expose_bpin": true,
+      "reason": "Full-width bottom-edge VPWR Metal3 abutment bus flush to #W/#E (frees top corridor)"
+    }
+  ],
+  "MACRO_LAYER_OBS": [
+    {
+      "master": "RM_IHPSG13_1P_64x16_c2",
+      "layers": ["Metal4"],
+      "include_pg_pins": true,
+      "merge_gap_um": 1.50
+    }
+  ],
+  "ROUTING_OBSTRUCTIONS": [
+    "Metal2  88.00  17.00 314.00  70.00",
+    "Metal2  88.00 104.00 314.00 156.00"
+  ],
+  "PLACEMENT_BLOCKAGES": [
+    {
+      "box": "82.56 94.50 319.36 98.28",
+      "reason": "1-row guard below sram[1] bottom edge: avoids M1 filler-rail touches while opening ~18.8 um (y=75.70-94.50) in the center channel for SRAM buffers"
+    },
+    {
+      "box": "77.76 75.70 87.36 94.50",
+      "reason": "West SRAM channel entrance vestibule (3.36 um outside + 1.44 um edge + 4.80 um inside): clean M2/M3 turning clearance"
+    },
+    {
+      "box": "314.56 75.70 324.16 94.50",
+      "reason": "East SRAM channel exit vestibule (4.80 um inside + 1.44 um edge + 3.36 um outside): clean M2/M3 turning clearance"
+    },
+    {
+      "box": "81.12 7.56 82.56 162.64",
+      "reason": "SRAM left edge (1.44 um / 3 sites, extended 1 row down to y=7.56): clears 26 M1.b + 2 NW.b + bottom-left filler M1 rail corner"
+    },
+    {
+      "box": "319.36 11.34 320.80 162.64",
+      "reason": "SRAM right edge (1.44 um): clears 87 NW.b from abutting stdcells/fillers"
+    }
+  ],
+  "DESIGN_NAME": "core_pair",
+  "VERILOG_FILES": [
+    "dir::../../src/core_pair.v",
+    "dir::../../src/core.v",
+    "dir::../../src/hs_phy.v",
+    "dir::../../src/circ_buf_pair.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 16.67,
+  "PNR_SDC_FILE": "dir::core_pair.sdc",
+  "SIGNOFF_SDC_FILE": "dir::core_pair.sdc",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [
+    0,
+    0,
+    400.32,
+    680.40
+  ],
+  "RT_MAX_LAYER": "Metal4",
+  "FP_PIN_ORDER_CFG": "dir::pin_order.cfg",
+  "IO_PIN_H_LENGTH": 2,
+  "IO_PIN_V_LENGTH": 2,
+  "FP_MACRO_HORIZONTAL_HALO": 0.0,
+  "FP_MACRO_VERTICAL_HALO": 0.0,
+  "PDN_CONNECT_MACROS_TO_GRID": false,
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "PDN_HORIZONTAL_HALO": 0,
+  "PDN_VERTICAL_HALO": 0,
+  "PDN_MULTILAYER": 0,
+  "PDN_VPITCH": 44.96,
+  "PDN_VSPACING": 1.8,
+  "PDN_VWIDTH": 1.2,
+  "PDN_VOFFSET": 7.44,
+  "PDN_MACRO_CONNECTIONS": [
+    ".*u_sram.* VPWR VGND VDD! VSS!",
+    ".*u_sram.* VPWR VGND VDDARRAY! VSS!",
+    ".*u_bank01.* VPWR VGND VPWR VGND",
+    ".*u_bank23.* VPWR VGND VPWR VGND"
+  ],
+  "MACROS": {
+    "dual_latch_bank_16x9": {
+      "gds": [
+        "dir::../../runs/dual_latch_bank_16x9_sq_v6/final/gds/dual_latch_bank_16x9.gds"
+      ],
+      "lef": [
+        "dir::../../runs/dual_latch_bank_16x9_sq_v6/final/lef/dual_latch_bank_16x9.lef"
+      ],
+      "vh": [
+        "dir::../../src/dual_latch_bank_16x9_bb.v"
+      ],
+      "lib": {
+        "nom_typ_1p20V_25C": [
+          "dir::../../runs/dual_latch_bank_16x9_sq_v6/final/lib/nom_typ_1p20V_25C/dual_latch_bank_16x9__nom_typ_1p20V_25C.lib"
+        ],
+        "nom_fast_1p32V_m40C": [
+          "dir::../../runs/dual_latch_bank_16x9_sq_v6/final/lib/nom_fast_1p32V_m40C/dual_latch_bank_16x9__nom_fast_1p32V_m40C.lib"
+        ],
+        "nom_slow_1p08V_125C": [
+          "dir::../../runs/dual_latch_bank_16x9_sq_v6/final/lib/nom_slow_1p08V_125C/dual_latch_bank_16x9__nom_slow_1p08V_125C.lib"
+        ]
+      },
+      "instances": {
+        "u_buf_pair.u_bank01": {
+          "location": [
+            2.88,
+            548.10
+          ],
+          "orientation": "N"
+        },
+        "u_buf_pair.u_bank23": {
+          "location": [
+            272.64,
+            548.10
+          ],
+          "orientation": "FN"
+        }
+      }
+    },
+    "RM_IHPSG13_1P_64x16_c2": {
+      "gds": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_64x16_c2.gds"
+      ],
+      "lef": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_64x16_c2.lef"
+      ],
+      "vh": [
+        "dir::../../src/rm_ihpsg13_1p_64x16_c2_bb.v"
+      ],
+      "lib": {
+        "nom_typ_1p20V_25C": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_64x16_c2_typ_1p20V_25C.lib"
+        ],
+        "nom_fast_1p32V_m40C": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_64x16_c2_fast_1p32V_m55C.lib"
+        ],
+        "nom_slow_1p08V_125C": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_64x16_c2_slow_1p08V_125C.lib"
+        ]
+      },
+      "instances": {
+        "gen_sram[0].u_sram": {
+          "location": [
+            82.56,
+            11.34
+          ],
+          "orientation": "S"
+        },
+        "gen_sram[1].u_sram": {
+          "location": [
+            82.56,
+            98.28
+          ],
+          "orientation": "S"
+        }
+      }
+    }
+  },
+  "SYNTH_STRATEGY": "AREA 2",
+  "PL_TARGET_DENSITY_PCT": 68,
+  "GPL_CELL_PADDING": 1,
+  "DPL_CELL_PADDING": 0,
+  "PL_MAX_DISPLACEMENT_X": 500,
+  "PL_MAX_DISPLACEMENT_Y": 350,
+  "GRT_LAYER_ADJUSTMENTS": [
+    0,
+    0.01,
+    0.01,
+    0.01,
+    0
+  ],
+  "GRT_ALLOW_CONGESTION": 1,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.0,
+  "PL_RESIZER_SETUP_SLACK_MARGIN": 4.5,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 4.5,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "GRT_ANTENNA_REPAIR_ITERS": 5,
+  "GRT_ANTENNA_REPAIR_MARGIN": 15,
+  "MAX_FANOUT_CONSTRAINT": 16,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 10,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 15,
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 1,
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+  "RUN_CTS": 1,
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_KLAYOUT_DRC": 1,
+  "RUN_MAGIC_DRC": 0,
+  "MAGIC_DEF_LABELS": 0,
+  "MAGIC_WRITE_LEF_PINONLY": 1
+}
