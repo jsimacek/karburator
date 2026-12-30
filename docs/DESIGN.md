@@ -18,12 +18,12 @@ Build a programmable, competition-grade multi-protocol emulator ASIC capable of 
 ### 2.1 Host Interface & Pin Budget (Option B: Hybrid 4-Bit Full-Duplex QSPI)
 * **Host Bus (12 pins dedicated):**
   * `ui_in[3:0]` = `QSPI_DIN[3:0]` (Host $\rightarrow$ ASIC)
-  * `ui_in[4]` = `QSPI_SCLK` (~15 MHz target)
+  * `ui_in[4]` = `QSPI_SCLK` (async `qspi_sclk` domain, SDC-constrained to **`40 MHz` SDR** upper bound; `30 MHz` SDR practical RP2350 PIO target)
   * `ui_in[5]` = `QSPI_CS_N`
   * `uo_out[3:0]` = `QSPI_DOUT[3:0]` (ASIC $\rightarrow$ Host)
   * `uo_out[4]` = `IRQ` (active when any RX FIFO / status needs service)
   * `uo_out[5]` = `RDY` (flow-control / wait-state indicator)
-  * **Bandwidth:** **7.5 MB/s full-duplex** (7.5 MB/s TX + 7.5 MB/s RX simultaneously @ 15 MHz).
+  * **Bandwidth:** **`15 MB/s` full-duplex @ `30 MHz` SDR** (up to **`20 MB/s` @ `40 MHz` SDR**), decoupled from `clk` via Gray-pointer CDC FIFOs.
 * **Protocol I/O Pins (12 pins remaining):**
   * `uio[7:0]`: **8 bidirectional** pins (ideal for USB `D+/D-`, I2C `SDA/SCL`, SWD `SWDIO/SWCLK`, PS/2, 1-Wire, CAN).
   * `ui_in[7:6]`: **2 fixed inputs** (ideal for UART `RX`, SPI `MISO`, JTAG `TDO`, 10BASE-T `RX`).
@@ -83,7 +83,8 @@ Rather than hardwiring a single external 10BASE-T/PHY circuit, output encoding a
   * **Compact fallback (if P&R/area is tight):** `8 × 16×9b` (`1` bank/core, ring-borrow, ~`3.5–3.7` tiles, saves `~3.4` tiles; `32 B`/active core during `2×` 10BASE-T, `16 B`/core during `4×`).
 
 ### 2.9 QSPI Wire Protocol, Framing & Register Map
-* **Framing & CDC:** `CS_N` low delimits variable-length bursts (`2` `SCLK` cycles = `1` byte, high nibble first). **2-byte command header** (`Byte 0`: `[7:5] OPCODE`, `[4:2] CORE_ID`, `[1:0] SUB/FLAGS`; `Byte 1`: `ADDR/OFFSET/PARAM`). While receiving the header, `DOUT[3:0]` simultaneously shifts out a **16-bit live status snapshot** (`IRQ_PENDING[7:0]`, `ERR_FLAG[7:0]`). `uo_out[4]` (`IRQ`) notifies the host while idle so polling is unnecessary. Because `clk = 60 MHz` is `4×` faster than `SCLK` (~15 MHz), `SCLK`, `CS_N`, and `DIN[3:0]` are oversampled directly in the `60 MHz` domain via a **2-FF synchronizer + edge detector** (no separate `SCLK` clock tree or async FIFO); `uo_out[5]` (`RDY`) stays high when ready and pulls low on `BUF_WR` buffer-full / stall backpressure so the host can gate byte pacing.
+* **Framing & CDC (`qspi_slave_async.v` + `qspi_cdc_fifo.v`):** `CS_N` low delimits variable-length bursts (`2` `SCLK` cycles = `1` byte, high nibble first). **2-byte command header** (`Byte 0`: `[7:5] OPCODE`, `[4:2] CORE_ID`, `[1:0] SUB/FLAGS`; `Byte 1`: `ADDR/OFFSET/PARAM`). While receiving the header, `DOUT[3:0]` simultaneously shifts out a **16-bit live status snapshot** (`IRQ_PENDING[7:0]`, `ERR_FLAG[7:0]`) driven directly in the `qspi_sclk` domain. `uo_out[4]` (`IRQ`) notifies the host while idle so polling is unnecessary. Instead of oversampling in the `60 MHz` domain (which capped `SCLK` at `clk/4 = 15 MHz`), a compact `qspi_sclk`-clocked nibble front-end crosses bytes through **two 4×8 Gray-pointer async CDC FIFOs** (`u_rx_cdc`, `u_tx_cdc`), constrained asynchronously in `macros/top_macro/top_macro.sdc` (`40 MHz` SDR upper bound). `uo_out[5]` (`RDY`) signals ingress backpressure (`!rx_fifo_full && !sel_tx_full`).
+* **Read turnaround (2 dummy bytes):** Commands that return data from the `60 MHz` domain (`BUF_RD`, `BUF_XFER`, `CSR_RD`) insert **2 dummy turnaround bytes** (`Byte 2–3`, ignored on `DOUT`) after `Byte 1` so `Byte 1` completes the round-trip `qspi_sclk → u_rx_cdc → 60 MHz FSM → u_tx_cdc → 2-FF Gray sync`. Valid response bytes start on **`Byte 4`** and stream back-to-back with zero extra dummy bytes.
 * **Opcode Set (3-bit):**
   * `000` `POLL`: returns 16-bit snapshot only.
   * `001` `BUF_WR`: dense 8-bit TX stream to `CORE_ID`; `SUB[1] = 1` appends `{1, CTRL}` (`Byte 1`, default `0x80` = `EOF`) on `CS_N` rise.
@@ -199,3 +200,30 @@ Because **10BASE-T TX and RX are asynchronous** (a packet can arrive at any cycl
 ### Verification & Host Software
 - [ ] **Testbench Suite (`test/`):** Port/build cocotb + Icarus Verilog tests covering QSPI host protocol, all protocol PHY-assist modes, and concurrent `2× 10BASE-T TX/RX` stress tests.
 - [ ] **Assembler & RP2350 Driver:** Update assembler (`asm.py`) for the 2-stage pipeline / new ISA and draft RP2350 PIO QSPI driver + Ethernet FCS / USB token helpers.
+- [ ] **Host MCU Driver (C & MicroPython for TT RP2040/RP2350 demo board):**
+  - Thin platform QSPI shim (`cs_n`, `sclk`, `din[3:0]`, `dout[3:0]`, `rdy`, `irq`).
+  - Protocol primitives matching `Isa.Qspi_op` (with **2 dummy turnaround bytes** on reads): `poll`, `csr_read`/`csr_write`, `imem_load`, `buf_write`/`buf_read` (+ EOF), `ctrl` (`start`/`stop`/`flush`/`clr`).
+  - Per-core runtime reconfiguration helper (`reconfigure_core`: stop → flush → write CSRs → load IMEM → start; also stop partner `2p` if `imem_chain=1`).
+  - Emit register/opcode header (`karburator_isa.h` / `.py`) and static profile bundle data directly from `hardcaml/lib/isa/isa.ml` + `karburator_hc_asm`.
+
+### Known Errata
+- **`HS_PHY` 1-cycle startup skew on `10BASE-T` / differential TX (`src/hs_phy.v` lines 365–370):**
+  - **Finding (caught by formal proof [`formal/eth10b_tx/`](../formal/eth10b_tx/eth10b_tx.sby)):** When `ST_TX_FETCH` transitions to `ST_TX_BIT`, `phy_oe` asserts while `phy_tx_d_r` and `phy_side0_r` remain at their reset/prior values (`0, 0`) for **1 `clk` cycle (`16.7 ns` at `60 MHz`)** before `ST_TX_BIT` registers the first complementary differential pair `(1, 0)` / `(0, 1)`.
+  - **Impact:** Harmless for `10BASE-T` — shortens only the first half-bit of the first `0x55` preamble byte from `50 ns` to `33.3 ns`; all subsequent half-bits and payload bytes are exact.
+  - **Fix (deferred to v2 / Hardcaml):** Pre-drive `phy_tx_d_r` and `phy_side0_r` in `ST_TX_FETCH` from the first bit (`lsb_first ? tx_data[0] : tx_data[7]`) on the same edge that asserts `phy_oe_r <= 1'b1`.
+
+### Future / v2 Ideas (Post-Signoff)
+- [ ] **`core_pair` Physical Polish (`macros/core_pair/` & `src/core_pair.v`):**
+  - **Pin spacing:** widen `#W`/`#E` feedthrough pitch from `3.36 µm` (`$46/$41`) to `~3.93 µm` (`~$36/$32`, `y = 180–530 µm`) and `#N` output pins from `1.92 µm` to `~3–4 µm`.
+  - **SRAM buffers & slew/cap cleanup:** duplicate `imem_wr_word` upper-byte register (`A_DIN[8..15]`) per SRAM, tighten `GRT_DESIGN_REPAIR_MAX_SLEW_PCT` (`25 → 10`) and `GRT_DESIGN_REPAIR_MAX_CAP_PCT` (`25 → 15`), explore placing `sram[0]` `A_ADDR`/`A_WEN` buffers safely in the center channel, and dial `SETUP_SLACK_MARGIN` from `4.5 → 4.0` (staying ≥ `66 MHz` slow).
+  - **Stronger macro output drivers (`out_side*`, `out_oe`, `out_tx_d`):** upsize internal output buffers (e.g., `sg13cmos5l_buf_8` / `buf_16`) inside `core_pair` and constrain `output_load` / `max_capacitance` in `core_pair` SDC + characterized `.lib` so top-level crossbar routes (`~0.3–1.0 pF`) stay within the `.lib` LUT range instead of relying on the `top_macro.sdc` `set_max_capacitance 0.20` workaround.
+  - **Perimeter `Metal4` PG ring:** route `VPWR`/`VGND` flush to `core_pair` edges so adjacent macros connect by abutment at `#W`/`#E` and free the top corridor (`y = 687.96–710.64 µm`) completely.
+- [ ] **LibreLane Step Cleanup / Deduplication:** move shared `dual_latch_steps/` out of `macros/dual_latch_bank_16x9_sq/` into `scripts/karburator_steps/` and consolidate overlapping custom step definitions.
+- [ ] **`HS_PHY` Cheap Generalizations (`src/hs_phy.v`):**
+  - Extend `PHY_CRC` (`cmd_arg[4:0]`): `cmd_arg[3:2]` data source (`00` literal `cmd_arg[1]`, `01` live `rx_sig`, `10` `OSR[0]`/shift bit) + `cmd_arg[4]` residue-check trigger updating `phy_crc_err_r` + optional RO `CRC[15:0]` CSR (`0x18–0x19`).
+  - Wire already-documented `phy_cfg3[3]` (`J_POL`) into NRZI idle/J/K polarity (supports USB LS `D-` idle high & inverted NRZI links).
+  - Add `ST_CRC_BYTE` reusing `shift_reg` + `bit_cnt` to fold a full byte in 8 `clk` cycles (0 new FFs).
+  - Expand `PHY_SPECIAL` (`cmd_arg[4:0]`) with timing-exact framing symbols driven off `bit_div` (`USB SE0/K/J` chirp, `CAN` dominant `ACK`, `UART BREAK`, `1-Wire` reset).
+- [ ] **Lightweight Single-Source ISA/Spec (SSI):** `spec/karburator_spec.yaml` + `scripts/gen_spec.py` (with `--check` drift detection) generating `src/karburator_spec.vh` and `tools/karburator_spec.py` (plus optional doc tables).
+- [ ] **Verification & CI:** Automated gate-level CI (`make GATES=yes`), independent protocol decoders in cocotb (`10BASE-T`, `USB FS`), and hierarchical Yosys/ABC combinational equivalence (`hs_phy`, `core_pair` w/ blackboxed macros, and `tt_um_karburator` top).
+- [ ] **Hardcaml v2 Exploration:** Consider porting RTL authoring to 3 Hardcaml modules (`bank`, `core_pair`, `top`) emitting Verilog into the existing LibreLane hierarchical flow.

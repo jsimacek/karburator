@@ -1,0 +1,9 @@
+(executable
+ (name emit)
+ (public_name karburator_hc_emit)
+ (libraries base stdio hardcaml karburator_hs_phy karburator_qspi karburator_crossbar karburator_buf_pair karburator_core karburator_core_pair karburator_top))
+
+(executable
+ (name asm)
+ (public_name karburator_hc_asm)
+ (libraries base stdio karburator_asm))

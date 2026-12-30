@@ -6,7 +6,7 @@
 - **8 programmable 16-bit PIO cores** organized as 4 `core_pair` instances, each with an attached, bypassable **HS_PHY**.
 - **1 KB on-chip hard SRAM** (`8× RM_IHPSG13_1P_64x16_c2`, one per core) for instruction memory (IMEM), with optional 2-way pair chaining (`64` or `128` instructions).
 - **Flexible TX/RX circular buffers** shared per pair (each entry is 9 bits: `{ctrl, byte}`): split (`16/16`), TX-only (`32/0`), RX-only (`0/32`), or borrowed up to `64` bytes within a pair.
-- **4-bit full-duplex QSPI slave host interface** (`60 MHz` oversampling CDC, up to `7.5 MB/s` each way @ `15 MHz` SCLK) with `IRQ` (`uo[4]`) and `RDY` (`uo[5]`).
+- **4-bit full-duplex async QSPI slave host interface** (`qspi_slave_async.v` + Gray-pointer `qspi_cdc_fifo.v`, decoupled from `clk`, SDC-constrained to **`40 MHz` SDR** / `20 MB/s` each way; practical RP2350 PIO target `30 MHz` SDR = `15 MB/s` each way) with `IRQ` (`uo[4]`) and `RDY` (`uo[5]`).
 - **12-pin crossbar** mapping each core's `tx_d`, `side[1:0]`, and `oe` onto `uio[7:0]` and `uo[7:6]`, with free input fan-out from `uio[7:0]` and `ui[7:6]` to every core's `rx_in`/`aux_in`.
 - **Shared 16-bit timestamp counter (`TS`)** readable by any core via `MOV r, TS` with prescalers `1`, `6`, `60`, or `600` (`16.7 ns`, `100 ns`, `1 µs`, or `10 µs` at `60 MHz`).
 
@@ -20,30 +20,32 @@ Each core attaches an `hs_phy` block enabled by `EXEC_CFG[7] = 1` and configured
 | `10` | USB | NRZI + bit-stuffing, `SE0` EOP, on-chip CRC-16 (`0xA001`) | `5` (12 Mbps FS) |
 | `11` | CAN | NRZ + bit-stuffing, on-chip CRC-15 (`0x4599`), `ARB_LOSS_EN` abort | `60` (1 Mbps) |
 
-- **`PHY_CFG0`:** `[1:0] MODE`, `[2] CRC_EN`, `[3] CRC_TYPE` (`0`=CRC-16, `1`=CRC-15), `[4] ARB_LOSS_EN`, `[5] LSB_FIRST`
+- **`PHY_CFG0`:** `[1:0] MODE`, `[2] CRC_EN`, `[3] CRC_TYPE` (`0`=CRC-16, `1`=CRC-15), `[4] ARB_LOSS_EN`, `[5] LSB_FIRST`, `[7:6] STUFF_CFG` (`00`=auto, `01`=off, `10`=ones×6, `11`=same×5)
 - **`PHY_CFG1`:** `BIT_DIV` (in `60 MHz` cycles)
 - **`PHY_CFG2`:** `RX_IDLE_TO` (edge-timeout in `60 MHz` cycles; defaults to `12` if `0`)
-- **`PHY_CFG3`:** `[0] INV_TX`, `[1] INV_RX`, `[2] DIFF_TX_EN`, `[3] J_POL`
+- **`PHY_CFG3`:** `[0] INV_TX`, `[1] INV_RX`, `[2] DIFF_TX_EN`, `[3] J_POL`, `[5:4] CRC_POLY_EXT` (`01`=CRC-32 IEEE, `10`=CRC-32C, `11`=CRC-32/MPEG-2), `[6] SE0_EOF_EN` (uses `aux_in` for true `D+=0, D-=0` USB `SE0` EOF)
 
 ### QSPI command protocol & packet framing
 `CS_N` low delimits each burst (`2` `SCLK` cycles per byte, high nibble first). The 2-byte command header (`Byte 0`: `[7:5] OPCODE | [4:2] CORE_ID | [1:0] SUB`, `Byte 1`: `PARAM/ADDR`) simultaneously returns a 16-bit live status snapshot (`{IRQ_PENDING[7:0], ERR_STATUS[7:0]}`) on `DOUT[3:0]`.
+
+> **Read turnaround (`qspi_slave_async`):** Commands that read back from the `60 MHz` domain (`BUF_RD`, `BUF_XFER`, `CSR_RD`) require **2 dummy turnaround bytes** (`Byte 2–3`, ignored on `DOUT`) after `Byte 1` while `Byte 1` completes the async `u_rx_cdc` → `60 MHz` → `u_tx_cdc` → 2-FF Gray sync round-trip. Data begins on **`Byte 4`** and streams back-to-back with zero extra dummy bytes.
 
 | Opcode | Command | Description |
 | :---: | :--- | :--- |
 | `000` | `POLL` | Returns 16-bit `IRQ`/`ERR` snapshot only. |
 | `001` | `BUF_WR` | Streams payload bytes into `CORE_ID` TX buffer; `SUB[1]=1` appends `{1, Byte 1}` (default `0x80` = `EOF`) on `CS_N` rise. |
-| `010` | `BUF_RD` | `Byte 1` = `MAX_LEN` (`0` = full frame/buffer). Returns 1-byte header `{EOF, LEN[6:0]}`, `LEN` payload bytes, plus `STATUS` trailer if `EOF=1`. |
-| `011` | `BUF_XFER` | Simultaneous full-duplex `BUF_WR` (`TX_LEN = Byte 1`) and `BUF_RD` on `CORE_ID`. |
+| `010` | `BUF_RD` | `Byte 1` = `MAX_LEN` (`0` = full frame/buffer). After 2 dummy turnaround bytes, returns 1-byte header `{EOF, LEN[6:0]}`, `LEN` payload bytes, plus `STATUS` trailer if `EOF=1`. |
+| `011` | `BUF_XFER` | Simultaneous full-duplex `BUF_WR` (`TX_LEN = Byte 1`) and `BUF_RD` on `CORE_ID` (2 dummy turnaround bytes before RX response). |
 | `100` | `IMEM_WR` | Auto-incrementing 16-bit LE instructions from word address `Byte 1` (`0..63`) into `CORE_ID` SRAM (ignored while running). |
 | `101` | `CSR_WR` | Auto-incrementing byte writes from `ADDR = Byte 1` (`SUB[0]=0` global, `SUB[0]=1` per-core `CORE_ID`). |
-| `110` | `CSR_RD` | Auto-incrementing byte reads from `ADDR = Byte 1` (`SUB[0]=0` global, `SUB[0]=1` per-core `CORE_ID`). |
+| `110` | `CSR_RD` | Auto-incrementing byte reads from `ADDR = Byte 1` (`SUB[0]=0` global, `SUB[0]=1` per-core `CORE_ID`); first data byte arrives on `Byte 4` after 2 dummy turnaround bytes. |
 | `111` | `CTRL` | Atomic mask op on `Byte 1`: `SUB=00` START (`PC=0` prefetch), `01` STOP, `10` FLUSH, `11` IRQ/ERR CLR. |
 
 ### 16-bit PIO ISA & toolchain
 - **Encoding:** `[15:13] OP | [12:8] SIDE/DELAY | [7:0] OPERANDS` (for `JMP`, `[12:11] SIDE/DLY | [10:8] COND | [7:0] ADDR`). Fixed `SIDE_BITS ∈ {0, 1, 2}` from `EXEC_CFG[1:0]`.
 - **8 Opcode classes:** `000 JMP`, `001 WAIT`, `010 IN`, `011 OUT`, `100 PUSH/PULL`, `101 MOV` (incl. `~`, `::` bitrev, `BSWAP`, and `TS` source), `110 SET` (incl. `IRQ`, `TIMEOUT`), `111 PHY/SYS` (`PHY_TX`, `PHY_RX`, `PHY_CRC`, `PHY_SPECIAL`, `SYS`, `WAIT_PHY`, `NOP`, `HALT`).
-- **Assembler (`tools/asm.py`):** Assembles reusable `.asm` programs under `examples/programs/` (supports labels, `.define`, `.org`, `.side_bits`, `side V`, `[D]`, and `--disasm`).
-- **Profile bundler (`python3 -m tools.profile`):** Combines human-readable YAML profiles under `examples/profiles/` with `.asm` programs into QSPI-ready CSR + IMEM bundles, validating `side_bits`, `irq_mask` (symbolic names or masks), and `timestamp` (`prescaler`, `period_ns`, or `freq_hz`; disabled by default when omitted).
+- **Assembler (`tools/asm.py`):** Assembles self-contained `.asm` programs under `examples/programs/` — supports labels, `.define`, `.org`, `.side_bits`, `side V`, `[D]`, `--disasm`, **core setup pragmas** (`.clk_div`, `.tick_hz`, `.timeout`, `.irq_wm`, `.buffer`, `.exec`, `.cond`, `.phy`), and **parameterization** (`.param NAME [= DEFAULT]` with `$name` / `${name}` substitution via `string.Template`).
+- **Profile bundler (`python3 -m tools.profile`):** Combines concise YAML profiles under `examples/profiles/` (pin wiring, `irq_mask`, `timestamp`, and optional `vars:` / explicit overrides) with self-documenting `.asm` programs into QSPI-ready CSR + IMEM bundles. Precedence: `.asm` pragma default ← profile `vars:` ← explicit profile field.
 
 ### CSR register map (byte offsets)
 
@@ -88,14 +90,18 @@ Each core attaches an `hs_phy` block enabled by `EXEC_CFG[7] = 1` and configured
    ```
    Verifies `CHIP_ID`/`CHIP_REV`, `PHY_CFG` readback, `MEM_CFG` buffer split modes (`16/16`, `32/0`, `0/32`), and `X`/`Y`/`ISR`/`OSR` CSR access.
 
-2. **Profile-driven end-to-end tests** (`test/test_{spi,uart,i2c,eth10b_4x,ts_capture,lab_bench}.py`, sharing `test/qspi_helpers.py`):
+2. **Profile-driven end-to-end tests** (`test/test_{spi,uart,i2c,eth10b_4x,usb_fs,ts_capture,lab_bench}.py`, sharing `test/qspi_helpers.py`):
    ```bash
    cd test
-   make -B COCOTB_TEST_MODULES=test_spi,test_uart,test_i2c,test_eth10b_4x,test_ts_capture,test_lab_bench
+   make -B COCOTB_TEST_MODULES=test_spi,test_uart,test_i2c,test_eth10b_4x,test_usb_fs,test_ts_capture,test_lab_bench
    ```
-   Loads YAML profiles, assembles their `.asm` programs, configures Karburator over QSPI, exercises pin loopback/open-drain/fan-out/collision behavior, and verifies received bytes, timestamps, and status flags.
+   Loads YAML profiles, assembles their `.asm` programs, configures Karburator over QSPI (with 2 dummy turnaround bytes on reads), exercises pin loopback/open-drain/fan-out/collision/`SE0` EOP behavior, and verifies received bytes, timestamps, and status flags.
 
-3. **Full-system Verilog testbench** (`test/karburator_tb.v`): covers Core 0 → `uio[0]` → Core 1 loopback, framing/IRQ/status, `IMEM_WR` while-running error flagging, and `HS_PHY` loopback.
+3. **Targeted Verilog unit testbenches** (run directly with `iverilog`/`vvp`):
+   - `test/hs_phy_tb.v`: `HS_PHY` modes (10BASE-T, USB, CAN, CRC-15/16/32 IEEE/32C/MPEG-2, stuffing, `SE0` EOF) — `17/17` pass.
+   - `test/qspi_cdc_fifo_tb.v`: Gray-pointer async FIFO across 4 clock ratios — `4/4` pass.
+   - `test/qspi_slave_async_tb.v`: async QSPI command suite (2-dummy-byte read turnaround) — `7/7` pass.
+   - `test/karburator_tb.v`: full-system Core 0 → `uio[0]` → Core 1 loopback and framing/IRQ/status.
 
 ## External hardware
 
