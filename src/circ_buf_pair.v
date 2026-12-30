@@ -2,13 +2,118 @@
  * Copyright (c) 2026 Jirka
  * SPDX-License-Identifier: Apache-2.0
  *
- * Karburator Circular Buffer Pair (4 x 16x9b FF banks per core pair).
+ * Karburator Circular Buffer Pair (4 x 16x9b latch-based SCM banks per core pair).
  * Area-optimized architecture:
  *   - 1 write port & 1 read port per 16x9b bank (no 4-layer write muxes or 64:1 read muxes)
+ *   - Latch SCM storage (sg13cmos5l_dlhrq_1 + sg13cmos5l_lgcp_1 + sg13cmos5l_dllrq_1 staging)
  *   - Incremental frame_len/frame_eof tracker + 1-entry/cycle rescan after EOF pop
  */
 
 `default_nettype none
+
+module latch_bank_16x9 (
+    input  wire       clk,
+    input  wire       rst_n,
+    input  wire       wen,
+    input  wire [3:0] waddr,
+    input  wire [8:0] wdata,
+    input  wire [3:0] raddr,
+    output wire [8:0] rdata
+);
+  // Anti-shoot-through negative-level staging latch: transparent when clk=0, frozen when clk=1.
+  wire [8:0] wdata_lat;
+  genvar b, w;
+  generate
+    for (b = 0; b < 9; b = b + 1) begin : gen_stage
+      sg13cmos5l_dllrq_1 u_stage (
+          .D       (wdata[b]),
+          .GATE_N  (clk),
+          .RESET_B (rst_n),
+          .Q       (wdata_lat[b])
+      );
+    end
+  endgenerate
+
+  // 16 x 9b active-high latch array with 1 ICG (sg13cmos5l_lgcp_1) per word.
+  wire [8:0] mem_q [0:15];
+  generate
+    for (w = 0; w < 16; w = w + 1) begin : gen_word
+      wire wclk;
+      wire word_en = wen && (waddr == w[3:0]);
+
+      sg13cmos5l_lgcp_1 u_icg (
+          .CLK  (clk),
+          .GATE (word_en),
+          .GCLK (wclk)
+      );
+
+      for (b = 0; b < 9; b = b + 1) begin : gen_bit
+        sg13cmos5l_dlhrq_1 u_lat (
+            .D       (wdata_lat[b]),
+            .GATE    (wclk),
+            .RESET_B (rst_n),
+            .Q       (mem_q[w][b])
+        );
+      end
+    end
+  endgenerate
+
+  assign rdata = mem_q[raddr];
+endmodule
+
+module latch_stage #(
+    parameter WIDTH = 8
+) (
+    input  wire             clk,
+    input  wire             rst_n,
+    input  wire [WIDTH-1:0] d,
+    output wire [WIDTH-1:0] q
+);
+  genvar b;
+  generate
+    for (b = 0; b < WIDTH; b = b + 1) begin : gen_bit
+      sg13cmos5l_dllrq_1 u_stage (
+          .D       (d[b]),
+          .GATE_N  (clk),
+          .RESET_B (rst_n),
+          .Q       (q[b])
+      );
+    end
+  endgenerate
+endmodule
+
+module latch_reg #(
+    parameter WIDTH = 8,
+    parameter [WIDTH-1:0] RESET_VAL = {WIDTH{1'b0}}
+) (
+    input  wire             clk,
+    input  wire             rst_n,
+    input  wire             wen,
+    input  wire [WIDTH-1:0] wdata_lat,
+    output wire [WIDTH-1:0] q
+);
+  wire wclk;
+  sg13cmos5l_lgcp_1 u_icg (
+      .CLK  (clk),
+      .GATE (wen),
+      .GCLK (wclk)
+  );
+
+  genvar b;
+  generate
+    for (b = 0; b < WIDTH; b = b + 1) begin : gen_bit
+      wire d_bit = RESET_VAL[b] ? ~wdata_lat[b] : wdata_lat[b];
+      wire q_bit;
+      sg13cmos5l_dlhrq_1 u_lat (
+          .D       (d_bit),
+          .GATE    (wclk),
+          .RESET_B (rst_n),
+          .Q       (q_bit)
+      );
+      assign q[b] = RESET_VAL[b] ? ~q_bit : q_bit;
+    end
+  endgenerate
+endmodule
 
 module circ_buf_pair (
     input  wire       clk,
@@ -76,12 +181,6 @@ module circ_buf_pair (
     output wire       c0_buf_irq,
     output wire       c1_buf_irq
 );
-
-  // 4 x 16x9b FF banks
-  reg [8:0] bank0 [0:15];
-  reg [8:0] bank1 [0:15];
-  reg [8:0] bank2 [0:15];
-  reg [8:0] bank3 [0:15];
 
   // Pointer & count state: Core 0 flexible (up to 64), Core 1 flexible on bank2/3 (0/32, 16/16, 32/0)
   reg [5:0] tx0_wr, tx0_rd;
@@ -193,10 +292,10 @@ module circ_buf_pair (
   wire [3:0] b3_raddr = c0_borrow ? ((tx0_en && tx0_rd_ba[5:4] == 2'd3) ? tx0_rd_ba[3:0] : rx0_rd_ba[3:0])
                                   : ((tx1_en && tx1_rd[4]) ? tx1_rd[3:0] : rx1_rd_eff[3:0]);
 
-  wire [8:0] b0_rdata = bank0[b0_raddr];
-  wire [8:0] b1_rdata = bank1[b1_raddr];
-  wire [8:0] b2_rdata = bank2[b2_raddr];
-  wire [8:0] b3_rdata = bank3[b3_raddr];
+  wire [8:0] b0_rdata;
+  wire [8:0] b1_rdata;
+  wire [8:0] b2_rdata;
+  wire [8:0] b3_rdata;
 
   function [8:0] pick_bank;
     input [1:0] sel;
@@ -268,23 +367,33 @@ module circ_buf_pair (
   assign qspi_c1_frame_len = !rx1_en ? 7'd0 : (c1_capped ? qspi_c1_max_len : {1'b0, rx1_flen});
   assign qspi_c1_frame_eof =  rx1_en && rx1_feof && !c1_capped;
 
-  // Async reset on data banks avoids 2,304 singleton tiehi cells on sg13cmos5l (dfrbpq_1 has no resetless variant).
-  integer bi;
-  always @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
-      for (bi = 0; bi < 16; bi = bi + 1) begin
-        bank0[bi] <= 9'd0;
-        bank1[bi] <= 9'd0;
-        bank2[bi] <= 9'd0;
-        bank3[bi] <= 9'd0;
-      end
-    end else begin
-      if (b0_wen) bank0[b0_waddr] <= b0_wdata;
-      if (b1_wen) bank1[b1_waddr] <= b1_wdata;
-      if (b2_wen) bank2[b2_waddr] <= b2_wdata;
-      if (b3_wen) bank3[b3_waddr] <= b3_wdata;
-    end
-  end
+  // 2 x hardened dual_latch_bank_16x9 macros (= 4 x 16x9b latch SCM banks, M1-M3 only)
+  dual_latch_bank_16x9 u_bank01 (
+      .clk    (clk),
+      .a_wen  (b0_wen),
+      .a_waddr(b0_waddr),
+      .a_wdata(b0_wdata),
+      .a_raddr(b0_raddr),
+      .a_rdata(b0_rdata),
+      .b_wen  (b1_wen),
+      .b_waddr(b1_waddr),
+      .b_wdata(b1_wdata),
+      .b_raddr(b1_raddr),
+      .b_rdata(b1_rdata)
+  );
+  dual_latch_bank_16x9 u_bank23 (
+      .clk    (clk),
+      .a_wen  (b2_wen),
+      .a_waddr(b2_waddr),
+      .a_wdata(b2_wdata),
+      .a_raddr(b2_raddr),
+      .a_rdata(b2_rdata),
+      .b_wen  (b3_wen),
+      .b_waddr(b3_waddr),
+      .b_wdata(b3_wdata),
+      .b_raddr(b3_raddr),
+      .b_rdata(b3_rdata)
+  );
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin

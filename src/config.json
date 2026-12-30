@@ -4,9 +4,9 @@
   "DPL_CELL_PADDING": 1,
   "GRT_LAYER_ADJUSTMENTS": [
     0,
-    0.27,
+    0.20,
     0.03,
-    0.0,
+    0.01,
     0
   ],
   "SYNTH_STRATEGY": "AREA 2",
@@ -16,28 +16,110 @@
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "RUN_POST_GRT_RESIZER_TIMING": true,
   "GRT_RESIZER_SETUP_SLACK_MARGIN": 5.8,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.12,
   "GRT_ANTENNA_REPAIR_ITERS": 5,
   "GRT_ANTENNA_REPAIR_MARGIN": 15,
-  "MAX_FANOUT_CONSTRAINT": 24,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 8,
-  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 10,
+  "MAX_FANOUT_CONSTRAINT": 16,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 25,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 25,
   "PL_MAX_DISPLACEMENT_X": 1500,
   "PL_MAX_DISPLACEMENT_Y": 500,
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
   "CLOCK_PORT": "clk",
-  "FP_MACRO_HORIZONTAL_HALO": 12.0,
-  "FP_MACRO_VERTICAL_HALO": 10.0,
+  "FP_MACRO_HORIZONTAL_HALO": 0.0,
+  "FP_MACRO_VERTICAL_HALO": 0.0,
   "PDN_CONNECT_MACROS_TO_GRID": false,
   "PDN_CFG": "dir::pdn_cfg_flat.tcl",
   "PDN_HORIZONTAL_HALO": 0,
   "PDN_VERTICAL_HALO": 0,
   "PDN_MACRO_CONNECTIONS": [
     ".*u_sram.* VPWR VGND VDD! VSS!",
-    ".*u_sram.* VPWR VGND VDDARRAY! VSS!"
+    ".*u_sram.* VPWR VGND VDDARRAY! VSS!",
+    ".*u_bank01.* VPWR VGND VPWR VGND",
+    ".*u_bank23.* VPWR VGND VPWR VGND"
   ],
   "MACROS": {
+    "dual_latch_bank_16x9": {
+      "gds": [
+        "dir::../runs/dual_latch_bank_16x9_s36/final/gds/dual_latch_bank_16x9.gds"
+      ],
+      "lef": [
+        "dir::../runs/dual_latch_bank_16x9_s36/final/lef/dual_latch_bank_16x9.lef"
+      ],
+      "vh": [
+        "dir::dual_latch_bank_16x9_bb.v"
+      ],
+      "lib": {
+        "nom_typ_1p20V_25C": [
+          "dir::../runs/dual_latch_bank_16x9_s36/final/lib/nom_typ_1p20V_25C/dual_latch_bank_16x9__nom_typ_1p20V_25C.lib"
+        ],
+        "nom_fast_1p32V_m40C": [
+          "dir::../runs/dual_latch_bank_16x9_s36/final/lib/nom_fast_1p32V_m40C/dual_latch_bank_16x9__nom_fast_1p32V_m40C.lib"
+        ],
+        "nom_slow_1p08V_125C": [
+          "dir::../runs/dual_latch_bank_16x9_s36/final/lib/nom_slow_1p08V_125C/dual_latch_bank_16x9__nom_slow_1p08V_125C.lib"
+        ]
+      },
+      "instances": {
+        "gen_pair[0].gen_active_pair.u_pair.u_buf_pair.u_bank01": {
+          "location": [
+            159.84,
+            226.8
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[0].gen_active_pair.u_pair.u_buf_pair.u_bank23": {
+          "location": [
+            159.84,
+            340.2
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[1].gen_active_pair.u_pair.u_buf_pair.u_bank01": {
+          "location": [
+            569.76,
+            226.8
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[1].gen_active_pair.u_pair.u_buf_pair.u_bank23": {
+          "location": [
+            569.76,
+            340.2
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[2].gen_active_pair.u_pair.u_buf_pair.u_bank01": {
+          "location": [
+            979.20,
+            226.8
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[2].gen_active_pair.u_pair.u_buf_pair.u_bank23": {
+          "location": [
+            979.20,
+            340.2
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[3].gen_active_pair.u_pair.u_buf_pair.u_bank01": {
+          "location": [
+            1389.12,
+            226.8
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[3].gen_active_pair.u_pair.u_buf_pair.u_bank23": {
+          "location": [
+            1389.12,
+            340.2
+          ],
+          "orientation": "N"
+        }
+      }
+    },
     "RM_IHPSG13_1P_64x16_c2": {
       "gds": [
         "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_64x16_c2.gds"

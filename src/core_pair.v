@@ -230,17 +230,6 @@ module core_pair #(
   wire [6:0] c0_rx_flen_w;
   wire [6:0] c1_rx_flen_w;
 
-  // Local low-byte latch for 2-byte IMEM word assembly.
-  reg [7:0] imem_lo_byte;
-  always @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
-      imem_lo_byte <= 8'd0;
-    end else if (imem_lo_wr_en) begin
-      imem_lo_byte <= host_wdata[7:0];
-    end
-  end
-  wire [15:0] imem_wr_word = {host_wdata[7:0], imem_lo_byte};
-
   circ_buf_pair u_buf_pair (
       .clk               (clk),
       .rst_n             (rst_n),
@@ -322,13 +311,24 @@ module core_pair #(
                               partner_reads_me ? core_imem_pc[0][5:0] :
                                                  core_imem_pc[i][5:0];
 
+      // Per-SRAM duplicated low-byte latch to halve A_DIN slew/cap load.
+      (* keep *) reg [7:0] sram_lo_byte;
+      always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+          sram_lo_byte <= 8'd0;
+        end else if (imem_lo_wr_en) begin
+          sram_lo_byte <= host_wdata[7:0];
+        end
+      end
+      wire [15:0] sram_din = {host_wdata[7:0], sram_lo_byte};
+
       RM_IHPSG13_1P_64x16_c2 u_sram (
           .A_CLK  (clk),
           .A_MEN  (sram_men),
           .A_WEN  (sram_wen),
           .A_REN  (sram_ren),
           .A_ADDR (sram_addr),
-          .A_DIN  (imem_wr_word),
+          .A_DIN  (sram_din),
           .A_DLY  (1'b1),
           .A_DOUT (sram_dout[i])
       );
