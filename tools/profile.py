@@ -372,18 +372,40 @@ def encode_phy_csrs(spec: Dict[str, Any]) -> Dict[int, int]:
     mode_raw = spec.get("mode", "bypass")
     mode = PHY_MODES[mode_raw] if isinstance(mode_raw, str) else int(mode_raw)
     crc = spec.get("crc", False)
+    crc_poly_ext = 0
     if crc is False or crc == "none":
         crc_en, crc_type = 0, 0
     elif crc in ("crc16", 16):
         crc_en, crc_type = 1, 0
     elif crc in ("crc15", 15):
         crc_en, crc_type = 1, 1
+    elif crc in ("crc32", "crc32_ieee", 32):
+        crc_en, crc_type, crc_poly_ext = 1, 0, 1
+    elif crc == "crc32c":
+        crc_en, crc_type, crc_poly_ext = 1, 0, 2
+    elif crc == "crc32_mpeg2":
+        crc_en, crc_type, crc_poly_ext = 1, 0, 3
     else:
-        raise ValueError(f"phy.crc must be false, 'crc16', or 'crc15' (got {crc!r})")
+        raise ValueError(
+            f"phy.crc must be false, 'crc16', 'crc15', 'crc32', 'crc32c', or 'crc32_mpeg2' (got {crc!r})"
+        )
+
+    stuff_raw = spec.get("stuff", "auto")
+    stuff_map = {"auto": 0, "off": 1, "none": 1, "ones": 2, "same": 3}
+    if stuff_raw not in stuff_map:
+        raise ValueError(f"phy.stuff must be one of {sorted(stuff_map)} (got {stuff_raw!r})")
+    stuff_cfg = stuff_map[stuff_raw]
 
     arb_loss = 1 if spec.get("arb_loss", False) else 0
     lsb_first = 1 if spec.get("lsb_first", False) else 0
-    cfg0 = (lsb_first << 5) | (arb_loss << 4) | (crc_type << 3) | (crc_en << 2) | (mode & 0x3)
+    cfg0 = (
+        (stuff_cfg << 6)
+        | (lsb_first << 5)
+        | (arb_loss << 4)
+        | (crc_type << 3)
+        | (crc_en << 2)
+        | (mode & 0x3)
+    )
 
     cfg1 = int(spec.get("bit_div", 1)) & 0xFF
     cfg2 = int(spec.get("idle_timeout", 12)) & 0xFF
@@ -392,7 +414,8 @@ def encode_phy_csrs(spec: Dict[str, Any]) -> Dict[int, int]:
     inv_rx = 1 if spec.get("inv_rx", False) else 0
     diff_tx = 1 if spec.get("diff_tx", False) else 0
     j_pol = 1 if spec.get("j_pol", False) else 0
-    cfg3 = (j_pol << 3) | (diff_tx << 2) | (inv_rx << 1) | inv_tx
+    se0_eof = 1 if spec.get("se0_eof", False) else 0
+    cfg3 = (se0_eof << 6) | (crc_poly_ext << 4) | (j_pol << 3) | (diff_tx << 2) | (inv_rx << 1) | inv_tx
 
     return {
         CORE_CSR["phy_cfg0"]: cfg0,
@@ -440,26 +463,34 @@ def load_profile(profile_path: Path) -> Dict[str, Any]:
             raise ValueError(f"Core id {core_id} out of range 0..7")
 
         prog_path = (base_dir / entry["program"]).resolve()
-        asm_res = assemble(prog_path.read_text(encoding="utf-8"))
+        asm_res = assemble(prog_path.read_text(encoding="utf-8"), vars=entry.get("vars"))
         csr_map: Dict[int, int] = {}
 
+        # Merge .asm pragma defaults with explicit profile overrides (profile wins)
+        merged: Dict[str, Any] = dict(asm_res.config)
+        for k, v in entry.items():
+            if k in ("exec", "cond", "phy") and isinstance(v, dict) and isinstance(merged.get(k), dict):
+                merged[k] = {**merged[k], **v}
+            elif k in ("exec", "cond", "phy", "buffer", "borrow", "imem_chain", "tick_hz", "clk_div", "timeout", "irq_wm"):
+                merged[k] = v
+
         # Symbolic fields
-        if "exec" in entry:
-            csr_map[CORE_CSR["exec_cfg"]] = encode_exec_cfg(entry["exec"], asm_res.side_bits)
+        if "exec" in merged:
+            csr_map[CORE_CSR["exec_cfg"]] = encode_exec_cfg(merged["exec"], asm_res.side_bits)
         else:
             csr_map[CORE_CSR["exec_cfg"]] = asm_res.side_bits
 
-        if "cond" in entry:
-            csr_map[CORE_CSR["cond_cfg"]] = encode_cond_cfg(entry["cond"])
+        if "cond" in merged:
+            csr_map[CORE_CSR["cond_cfg"]] = encode_cond_cfg(merged["cond"])
 
         if "pins" in entry:
             csr_map[CORE_CSR["pin_in_sel"]] = encode_pin_in_sel(entry["pins"])
 
-        if "buffer" in entry:
+        if "buffer" in merged:
             csr_map[CORE_CSR["mem_cfg"]] = encode_mem_cfg(
-                entry["buffer"],
-                borrow=bool(entry.get("borrow", False)),
-                imem_chain=bool(entry.get("imem_chain", False)),
+                merged["buffer"],
+                borrow=bool(merged.get("borrow", False)),
+                imem_chain=bool(merged.get("imem_chain", False)),
             )
 
         if "tick_hz" in entry:
@@ -470,12 +501,20 @@ def load_profile(profile_path: Path) -> Dict[str, Any]:
             div_val = _to_int(entry["clk_div"])
             csr_map[CORE_CSR["clk_div_l"]] = div_val & 0xFF
             csr_map[CORE_CSR["clk_div_h"]] = (div_val >> 8) & 0xFF
+        elif "tick_hz" in merged:
+            div_val = max(0, round(SYS_CLK_HZ / float(merged["tick_hz"])) - 1)
+            csr_map[CORE_CSR["clk_div_l"]] = div_val & 0xFF
+            csr_map[CORE_CSR["clk_div_h"]] = (div_val >> 8) & 0xFF
+        elif "clk_div" in merged:
+            div_val = _to_int(merged["clk_div"])
+            csr_map[CORE_CSR["clk_div_l"]] = div_val & 0xFF
+            csr_map[CORE_CSR["clk_div_h"]] = (div_val >> 8) & 0xFF
 
-        csr_map[CORE_CSR["timeout"]] = _to_int(entry.get("timeout", 0)) & 0xFF
-        csr_map[CORE_CSR["irq_wm"]] = _to_int(entry.get("irq_wm", 1)) & 0xFF
+        csr_map[CORE_CSR["timeout"]] = _to_int(merged.get("timeout", 0)) & 0xFF
+        csr_map[CORE_CSR["irq_wm"]] = _to_int(merged.get("irq_wm", 1)) & 0xFF
 
-        if "phy" in entry:
-            csr_map.update(encode_phy_csrs(entry["phy"]))
+        if "phy" in merged:
+            csr_map.update(encode_phy_csrs(merged["phy"]))
 
         # Optional raw CSR byte overrides (escape hatch)
         for key, val in entry.get("csr", {}).items():

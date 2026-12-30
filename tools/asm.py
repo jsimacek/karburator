@@ -26,10 +26,12 @@ from __future__ import annotations
 
 import argparse
 import re
+import shlex
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from string import Template
+from typing import Any, Dict, List, Optional, Tuple
 
 # Canonical 3-bit register maps per instruction class (from src/core.v)
 IN_SRC = {
@@ -155,6 +157,50 @@ class AsmResult:
     labels: Dict[str, int]
     defines: Dict[str, int]
     side_bits: int
+    params: Dict[str, Any] = field(default_factory=dict)
+    config: Dict[str, Any] = field(default_factory=dict)
+
+
+def _parse_pragma_scalar(text: str) -> Any:
+    s = text.strip()
+    lo = s.lower()
+    if lo == "true":
+        return True
+    if lo == "false":
+        return False
+    try:
+        return int(s.replace("_", ""), 0)
+    except ValueError:
+        pass
+    try:
+        return float(s)
+    except ValueError:
+        return s
+
+
+def _parse_kv_args(args: List[str], lineno: int, directive: str) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    for tok in args:
+        if "=" not in tok:
+            raise AsmError(f"Line {lineno}: {directive} expects key=value pairs (got '{tok}')")
+        k, v = tok.split("=", 1)
+        out[k.strip()] = _parse_pragma_scalar(v)
+    return out
+
+
+def _subst_params(text: str, params: Dict[str, Any], lineno: int) -> str:
+    if "$" not in text:
+        return text
+    mapping = {
+        k: ("true" if v else "false") if isinstance(v, bool) else str(v)
+        for k, v in params.items()
+    }
+    try:
+        return Template(text).substitute(mapping)
+    except KeyError as e:
+        raise AsmError(f"Line {lineno}: unknown parameter '${e.args[0]}'")
+    except ValueError as e:
+        raise AsmError(f"Line {lineno}: invalid parameter syntax ({e})")
 
 
 def _strip_comment(line: str) -> str:
@@ -253,13 +299,19 @@ def _tokenize_args(s: str) -> List[str]:
     return [tok for tok in re.split(r"[\s,]+", s.strip()) if tok]
 
 
-def assemble(source: str, default_side_bits: int = 0) -> AsmResult:
+def assemble(
+    source: str,
+    default_side_bits: int = 0,
+    vars: Optional[Dict[str, Any]] = None,
+) -> AsmResult:
     raw_lines = source.splitlines()
     labels: Dict[str, int] = {}
     defines: Dict[str, int] = {}
+    params: Dict[str, Any] = dict(vars) if vars else {}
+    config: Dict[str, Any] = {}
     side_bits = default_side_bits
 
-    # Pass 1: collect labels, defines, .side_bits, and instruction addresses
+    # Pass 1: collect labels, defines, .param, core setup pragmas, and instruction addresses
     parsed: List[Tuple[int, int, str, str]] = []  # (lineno, addr, raw, instr_text)
     pc = 0
 
@@ -284,8 +336,43 @@ def assemble(source: str, default_side_bits: int = 0) -> AsmResult:
             continue
 
         if text.startswith("."):
-            parts = _tokenize_args(text)
-            directive = parts[0].lower()
+            # Handle .param before $var substitution so its own name isn't expanded
+            head_parts = text.split(None, 1)
+            raw_head = head_parts[0].lower()
+            if raw_head == ".param":
+                if len(head_parts) < 2:
+                    raise AsmError(f"Line {lineno}: .param expects NAME or NAME = DEFAULT")
+                rest = head_parts[1].strip()
+                if "=" in rest:
+                    pname, pdef = rest.split("=", 1)
+                    pname = pname.strip()
+                    if not pname.isidentifier():
+                        raise AsmError(f"Line {lineno}: invalid parameter name '{pname}'")
+                    if pname not in params:
+                        params[pname] = _parse_pragma_scalar(pdef)
+                else:
+                    pname = rest
+                    if not pname.isidentifier():
+                        raise AsmError(f"Line {lineno}: invalid parameter name '{pname}'")
+                    if pname not in params:
+                        raise AsmError(f"Line {lineno}: missing required parameter '{pname}'")
+                pval = params[pname]
+                if isinstance(pval, bool):
+                    defines[pname] = int(pval)
+                elif isinstance(pval, int):
+                    defines[pname] = pval
+                continue
+
+            text = _subst_params(text, params, lineno)
+            directive = text.split(None, 1)[0].lower()
+            if directive in (".exec", ".cond", ".phy", ".buffer"):
+                try:
+                    parts = shlex.split(text)
+                except ValueError as e:
+                    raise AsmError(f"Line {lineno}: invalid pragma quoting ({e})")
+            else:
+                parts = _tokenize_args(text)
+
             if directive in (".side_bits", ".side_set"):
                 if len(parts) != 2:
                     raise AsmError(f"Line {lineno}: {directive} requires 1 integer argument")
@@ -304,10 +391,46 @@ def assemble(source: str, default_side_bits: int = 0) -> AsmResult:
                 if not (0 <= target <= 255):
                     raise AsmError(f"Line {lineno}: .org address {target} out of range 0..255")
                 pc = target
+            elif directive == ".clk_div":
+                if len(parts) != 2:
+                    raise AsmError(f"Line {lineno}: .clk_div requires 1 integer argument")
+                config["clk_div"] = _parse_int(parts[1], defines, lineno)
+            elif directive == ".tick_hz":
+                if len(parts) != 2:
+                    raise AsmError(f"Line {lineno}: .tick_hz requires 1 numeric argument")
+                val = _parse_pragma_scalar(parts[1])
+                if not isinstance(val, (int, float)) or isinstance(val, bool) or val <= 0:
+                    raise AsmError(f"Line {lineno}: .tick_hz must be a positive number (got '{parts[1]}')")
+                config["tick_hz"] = float(val)
+            elif directive == ".timeout":
+                if len(parts) != 2:
+                    raise AsmError(f"Line {lineno}: .timeout requires 1 integer argument")
+                config["timeout"] = _parse_int(parts[1], defines, lineno)
+            elif directive == ".irq_wm":
+                if len(parts) != 2:
+                    raise AsmError(f"Line {lineno}: .irq_wm requires 1 integer argument")
+                config["irq_wm"] = _parse_int(parts[1], defines, lineno)
+            elif directive == ".buffer":
+                if len(parts) < 2:
+                    raise AsmError(f"Line {lineno}: .buffer requires MODE [borrow=...] [imem_chain=...]")
+                config["buffer"] = parts[1].lower()
+                kv = _parse_kv_args(parts[2:], lineno, ".buffer")
+                for k in ("borrow", "imem_chain"):
+                    if k in kv:
+                        config[k] = bool(kv[k])
+                unknown = set(kv) - {"borrow", "imem_chain"}
+                if unknown:
+                    raise AsmError(f"Line {lineno}: unknown .buffer option(s): {sorted(unknown)}")
+            elif directive in (".exec", ".cond", ".phy"):
+                key = directive[1:]
+                existing = config.get(key, {})
+                existing.update(_parse_kv_args(parts[1:], lineno, directive))
+                config[key] = existing
             else:
                 raise AsmError(f"Line {lineno}: unknown directive '{parts[0]}'")
             continue
 
+        text = _subst_params(text, params, lineno)
         if pc > 255:
             raise AsmError(f"Line {lineno}: program exceeds 256-word 8-bit PC space")
         parsed.append((lineno, pc, orig.rstrip(), text))
@@ -505,7 +628,15 @@ def assemble(source: str, default_side_bits: int = 0) -> AsmResult:
 
     max_addr = max(mem.keys(), default=-1)
     words = [mem.get(i, 0xE0C0) for i in range(max_addr + 1)]  # pad gaps with NOP
-    return AsmResult(words=words, lines=asm_lines, labels=labels, defines=defines, side_bits=side_bits)
+    return AsmResult(
+        words=words,
+        lines=asm_lines,
+        labels=labels,
+        defines=defines,
+        side_bits=side_bits,
+        params=params,
+        config=config,
+    )
 
 
 def disassemble(word: int, side_bits: int = 0) -> str:

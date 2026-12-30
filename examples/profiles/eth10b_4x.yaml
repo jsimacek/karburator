@@ -1,155 +1,64 @@
+# ============================================================================
+# Karburator Profile: 4x Full-Duplex 10BASE-T Ethernet (8/8 cores, 12/12 pins)
+# ============================================================================
+# Runs 4 concurrent 10BASE-T TX+RX pairs (40 Mbps each way at 60 MHz clk).
+# Core behavior (clk_div, exec, buffer, phy) lives in eth10b_{tx,rx}.asm;
+# this profile only wires chip pads, RX input pins, and IRQ masking.
+#
+# External loopback wiring:
+#   Port 0: uio0 (TX_P) -> uio2 (RX)   [uio1 = TX_N]
+#   Port 1: uio3 (TX_P) -> uio5 (RX)   [uio4 = TX_N]
+#   Port 2: uio6 (TX_P) -> ui6  (RX)   [uio7 = TX_N]
+#   Port 3: uo6  (TX_P) -> ui7  (RX)   [uo7  = TX_N]
+# ============================================================================
+
 name: eth10b_4x
 description: "Combo 1: 4x concurrent full-duplex 10BASE-T Ethernet (8/8 cores, 12/12 pins, 40 Mbps each way)"
 
+# Allow IRQ assertions from any active core to drive uo_out[4] (IRQ pin)
 irq_mask: all
 
+# Output pad crossbar mapping (PAD_CFG registers)
 pads:
-  uio0:                  # Port 0 TX_P
-    core: 0
-    sig: tx_d
-    drive: core_oe
-  uio1:                  # Port 0 TX_N
-    core: 0
-    sig: side0
-    drive: core_oe
-  uio3:                  # Port 1 TX_P
-    core: 2
-    sig: tx_d
-    drive: core_oe
-  uio4:                  # Port 1 TX_N
-    core: 2
-    sig: side0
-    drive: core_oe
-  uio6:                  # Port 2 TX_P
-    core: 4
-    sig: tx_d
-    drive: core_oe
-  uio7:                  # Port 2 TX_N
-    core: 4
-    sig: side0
-    drive: core_oe
-  uo6:                   # Port 3 TX_P
-    core: 6
-    sig: tx_d
-    drive: push_pull
-  uo7:                   # Port 3 TX_N
-    core: 6
-    sig: side0
-    drive: push_pull
+  uio0: { core: 0, sig: tx_d,  drive: core_oe }   # Port 0 TX_P
+  uio1: { core: 0, sig: side0, drive: core_oe }   # Port 0 TX_N
+  uio3: { core: 2, sig: tx_d,  drive: core_oe }   # Port 1 TX_P
+  uio4: { core: 2, sig: side0, drive: core_oe }   # Port 1 TX_N
+  uio6: { core: 4, sig: tx_d,  drive: core_oe }   # Port 2 TX_P
+  uio7: { core: 4, sig: side0, drive: core_oe }   # Port 2 TX_N
+  uo6:  { core: 6, sig: tx_d,  drive: push_pull } # Port 3 TX_P (dedicated output)
+  uo7:  { core: 6, sig: side0, drive: push_pull } # Port 3 TX_N (dedicated output)
 
+# Active cores (program pragmas supply clk_div / exec / buffer / phy defaults)
 cores:
   - id: 0
     name: eth0_tx
     program: ../programs/eth10b_tx.asm
-    clk_div: 0
-    exec:
-      hs_phy: true
-    buffer: tx_only
-    phy:
-      mode: 10base_t
-      lsb_first: true
-      bit_div: 3
-      idle_timeout: 18
-      diff_tx: true
-
   - id: 1
     name: eth0_rx
     program: ../programs/eth10b_rx.asm
-    clk_div: 0
-    pins:
-      rx: uio2
-    exec:
-      hs_phy: true
-    buffer: rx_only
-    phy:
-      mode: 10base_t
-      lsb_first: true
-      bit_div: 6
-      idle_timeout: 18
+    pins: { rx: uio2 }
 
   - id: 2
     name: eth1_tx
     program: ../programs/eth10b_tx.asm
-    clk_div: 0
-    exec:
-      hs_phy: true
-    buffer: tx_only
-    phy:
-      mode: 10base_t
-      lsb_first: true
-      bit_div: 3
-      idle_timeout: 18
-      diff_tx: true
-
   - id: 3
     name: eth1_rx
     program: ../programs/eth10b_rx.asm
-    clk_div: 0
-    pins:
-      rx: uio5
-    exec:
-      hs_phy: true
-    buffer: rx_only
-    phy:
-      mode: 10base_t
-      lsb_first: true
-      bit_div: 6
-      idle_timeout: 18
+    pins: { rx: uio5 }
 
   - id: 4
     name: eth2_tx
     program: ../programs/eth10b_tx.asm
-    clk_div: 0
-    exec:
-      hs_phy: true
-    buffer: tx_only
-    phy:
-      mode: 10base_t
-      lsb_first: true
-      bit_div: 3
-      idle_timeout: 18
-      diff_tx: true
-
   - id: 5
     name: eth2_rx
     program: ../programs/eth10b_rx.asm
-    clk_div: 0
-    pins:
-      rx: ui6
-    exec:
-      hs_phy: true
-    buffer: rx_only
-    phy:
-      mode: 10base_t
-      lsb_first: true
-      bit_div: 6
-      idle_timeout: 18
+    pins: { rx: ui6 }
 
   - id: 6
     name: eth3_tx
     program: ../programs/eth10b_tx.asm
-    clk_div: 0
-    exec:
-      hs_phy: true
-    buffer: tx_only
-    phy:
-      mode: 10base_t
-      lsb_first: true
-      bit_div: 3
-      idle_timeout: 18
-      diff_tx: true
-
   - id: 7
     name: eth3_rx
     program: ../programs/eth10b_rx.asm
-    clk_div: 0
-    pins:
-      rx: ui7
-    exec:
-      hs_phy: true
-    buffer: rx_only
-    phy:
-      mode: 10base_t
-      lsb_first: true
-      bit_div: 6
-      idle_timeout: 18
+    pins: { rx: ui7 }
