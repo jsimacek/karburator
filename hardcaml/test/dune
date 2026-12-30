@@ -1,0 +1,3 @@
+(tests
+ (names test_isa test_hs_phy test_qspi test_crossbar test_buf_pair test_core test_core_pair test_top test_asm)
+ (libraries base stdio hardcaml karburator_isa karburator_hs_phy karburator_qspi karburator_crossbar karburator_buf_pair karburator_core karburator_core_pair karburator_top karburator_asm))

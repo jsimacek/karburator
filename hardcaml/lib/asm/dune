@@ -1,0 +1,4 @@
+(library
+ (name karburator_asm)
+ (public_name karburator_hc.asm)
+ (libraries base stdio karburator_isa))

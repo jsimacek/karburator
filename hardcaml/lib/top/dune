@@ -1,0 +1,5 @@
+(library
+ (name karburator_top)
+ (public_name karburator_hc.top)
+ (libraries base hardcaml karburator_isa karburator_qspi karburator_crossbar karburator_core_pair)
+ (preprocess (pps ppx_hardcaml ppx_jane)))
