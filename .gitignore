@@ -5,8 +5,8 @@
 *.fst.hier
 runs
 tt_submission
-src/user_config.json
-src/config_merged.json
+user_config.json
+config_merged.json
 test/sim_build
 __pycache__/
 test/results.xml
@@ -17,3 +17,4 @@ teros.yml
 *.vvp
 *.log
 vis/
+hardcaml/_build/

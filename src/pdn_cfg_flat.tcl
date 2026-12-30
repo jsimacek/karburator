@@ -5,6 +5,8 @@ set_voltage_domain -name CORE -power $::env(VDD_PIN) -ground $::env(GND_PIN)
 add_global_connection -net $::env(VDD_PIN) -inst_pattern ".*u_sram.*" -pin_pattern "^VDD!$" -power
 add_global_connection -net $::env(VDD_PIN) -inst_pattern ".*u_sram.*" -pin_pattern "^VDDARRAY!$" -power
 add_global_connection -net $::env(GND_PIN) -inst_pattern ".*u_sram.*" -pin_pattern "^VSS!$" -ground
+add_global_connection -net $::env(VDD_PIN) -inst_pattern ".*u_bank01.*|.*u_bank23.*" -pin_pattern "^VPWR$" -power
+add_global_connection -net $::env(GND_PIN) -inst_pattern ".*u_bank01.*|.*u_bank23.*" -pin_pattern "^VGND$" -ground
 
 define_pdn_grid -name stdcell_grid -voltage_domains CORE -pins $::env(PDN_VERTICAL_LAYER)
 add_pdn_stripe -grid stdcell_grid -layer $::env(PDN_RAIL_LAYER) -width $::env(PDN_RAIL_WIDTH) -offset $::env(PDN_RAIL_OFFSET) -followpins
@@ -168,43 +170,144 @@ if {[info procs _orig_pdngen] eq ""} {
       }
     }
 
-    # Shrink VPWR/VGND DEF PIN (dbBPin) boxes to 2 um edge tabs on Metal4 while keeping
-    # the full-height Metal4 SPECIALNETS stripes intact. Prevents fastroute from derating
-    # ~33% of Metal4 routing tracks around full-height pin shapes, while satisfying TT precheck
-    # (VPWR/VGND ports on Metal4 within 10 um of top/bottom edges).
-    set die_box [$block getDieArea]
-    set die_y0 [$die_box yMin]
-    set die_y1 [$die_box yMax]
-    foreach pname [list $::env(VDD_PIN) $::env(GND_PIN)] {
-      set bterm [$block findBTerm $pname]
-      if {$bterm eq "NULL"} { continue }
-      set keep_rects {}
-      foreach bpin [$bterm getBPins] {
-        foreach box [$bpin getBoxes] {
-          if {[[$box getTechLayer] getName] ne "Metal4"} { continue }
-          set x0 [$box xMin]
-          set y0 [$box yMin]
-          set x1 [$box xMax]
-          set y1 [$box yMax]
-          if {$y0 <= [expr {$die_y0 + 10000}]} {
-            lappend keep_rects [list $x0 $y0 $x1 [expr {$y0 + 2000}]]
-          }
-          if {$y1 >= [expr {$die_y1 - 10000}]} {
-            lappend keep_rects [list $x0 [expr {$y1 - 2000}] $x1 $y1]
+    # Bridge dual_latch_bank_16x9 Metal2 VPWR/VGND stripes to top-level Metal4 PDN stripes
+    # via two horizontal Metal3 bars inside the empty bottom margin (0..3.0 um has 0 M3 signals).
+    # Use a narrow 1x1 Metal2-Metal3 tech via (<= 480 nm wide) so it never bridges across the
+    # 0.48 um gap between adjacent VGND/VPWR Metal2 stripes (the PDN block via2_3 array is 2.10 um wide).
+    set via23 ""
+    foreach tv [$tech getVias] {
+      set has_m2 0
+      set has_m3 0
+      set has_v2 0
+      set max_m2_w 0
+      foreach b [$tv getBoxes] {
+        set ln [[$b getTechLayer] getName]
+        if {$ln eq "Metal2"} {
+          set has_m2 1
+          set w [expr {[$b xMax] - [$b xMin]}]
+          if {$w > $max_m2_w} { set max_m2_w $w }
+        }
+        if {$ln eq "Metal3"} { set has_m3 1 }
+        if {$ln eq "Via2"}   { set has_v2 1 }
+      }
+      if {$has_m2 && $has_m3 && $has_v2 && $max_m2_w <= 480} { set via23 $tv; break }
+    }
+    if {$via23 eq ""} {
+      puts "WARNING: No narrow Metal2-Metal3 tech via (<=480nm) found for dual_latch_bank_16x9 bridge"
+    } else {
+      puts "INFO: Using narrow tech via [$via23 getName] for dual_latch_bank_16x9 Metal2-Metal3 bridge"
+    }
+    foreach dl_np [list [list $::env(GND_PIN) "VGND" 720] [list $::env(VDD_PIN) "VPWR" 1920]] {
+      lassign $dl_np dl_net dl_pin dl_yoff
+      set net [$block findNet $dl_net]
+      if {$net eq "NULL"} { continue }
+      set swire [lindex [$net getSWires] 0]
+      if {$swire eq ""} { continue }
+      array unset dl_sxs
+      foreach box [$swire getWires] {
+        if {[$box isVia]} { continue }
+        if {[[$box getTechLayer] getName] eq "Metal4"} {
+          set sx0 [$box xMin]
+          set sx1 [$box xMax]
+          if {[expr {($sx1 - $sx0) < 10000}] && [expr {([$box yMax] - [$box yMin]) > 10000}]} {
+            set dl_sxs("$sx0,$sx1") [expr {($sx0 + $sx1) / 2}]
           }
         }
       }
-      if {[llength $keep_rects] > 0} {
-        foreach bpin [$bterm getBPins] {
-          odb::dbBPin_destroy $bpin
+      foreach inst [$block getInsts] {
+        set master [$inst getMaster]
+        if {[$master getName] ne "dual_latch_bank_16x9"} { continue }
+        set bbox [$inst getBBox]
+        set ix0 [$bbox xMin]
+        set iy0 [$bbox yMin]
+        set ix1 [$bbox xMax]
+        set bar_y [expr {$iy0 + $dl_yoff}]
+        set min_x $ix1
+        set max_x $ix0
+        set mterm [$master findMTerm $dl_pin]
+        if {$mterm eq "NULL"} { continue }
+        foreach mpin [$mterm getMPins] {
+          foreach pbox [$mpin getGeometry] {
+            if {[[$pbox getTechLayer] getName] ne "Metal2"} { continue }
+            set pcx [expr {$ix0 + ([$pbox xMin] + [$pbox xMax]) / 2}]
+            if {$pcx < $min_x} { set min_x $pcx }
+            if {$pcx > $max_x} { set max_x $pcx }
+            if {$via23 ne ""} { odb::dbSBox_create $swire $via23 $pcx $bar_y "STRIPE" }
+          }
         }
-        set new_bpin [odb::dbBPin_create $bterm]
-        $new_bpin setPlacementStatus "FIRM"
-        foreach r $keep_rects {
-          lassign $r rx0 ry0 rx1 ry1
-          odb::dbBox_create $new_bpin $m4 $rx0 $ry0 $rx1 $ry1
+        set hit_xs [list]
+        foreach k [array names dl_sxs] {
+          set scx $dl_sxs($k)
+          if {$scx >= $ix0 && $scx <= $ix1} {
+            lappend hit_xs $scx
+            if {$scx < $min_x} { set min_x $scx }
+            if {$scx > $max_x} { set max_x $scx }
+            if {$via34 ne ""} { odb::dbSBox_create $swire $via34 $scx $bar_y "STRIPE" }
+          }
+        }
+        if {$max_x > $min_x} {
+          odb::dbSBox_create $swire $m3 [expr {$min_x - 240}] [expr {$bar_y - 240}] [expr {$max_x + 240}] [expr {$bar_y + 240}] "STRIPE"
         }
       }
     }
+
+    # Per-macro, per-edge placement halos (global FP_MACRO_*_HALO is 0.0).
+    # Unoriented (orient N) metadata in um: {left right bottom top}.
+    #   RM_IHPSG13_1P_64x16_c2: S=main pins, W=side pins, E=nearly pinless, N=channel (VDDARRAY! bus)
+    #   dual_latch_bank_16x9:   N=55 signal pins (incl. clk on s34+), W/E/S=0 pins
+    array set macro_halos_um {
+      RM_IHPSG13_1P_64x16_c2 {8.0 2.0 10.0  0.0}
+      dual_latch_bank_16x9   {0.0 0.0  0.0 10.0}
+    }
+
+    proc _macro_halo_dbu {halos_var mname orient} {
+      upvar 1 $halos_var halos
+      if {![info exists halos($mname)]} { return "" }
+      lassign $halos($mname) l r b t
+      switch -- $orient {
+        FS - MX   { lassign [list $l $r $t $b] l r b t }
+        FN - MY   { lassign [list $r $l $b $t] l r b t }
+        S  - R180 { lassign [list $r $l $t $b] l r b t }
+      }
+      return [list [expr {int(round($l * 1000))}] \
+                   [expr {int(round($r * 1000))}] \
+                   [expr {int(round($b * 1000))}] \
+                   [expr {int(round($t * 1000))}]]
+    }
+
+    proc _add_blk {block die x0 y0 x1 y1} {
+      set x0 [expr {$x0 < [$die xMin] ? [$die xMin] : $x0}]
+      set y0 [expr {$y0 < [$die yMin] ? [$die yMin] : $y0}]
+      set x1 [expr {$x1 > [$die xMax] ? [$die xMax] : $x1}]
+      set y1 [expr {$y1 > [$die yMax] ? [$die yMax] : $y1}]
+      if {$x1 > $x0 && $y1 > $y0} {
+        odb::dbBlockage_create $block $x0 $y0 $x1 $y1
+        return 1
+      }
+      return 0
+    }
+
+    set die [$block getDieArea]
+    set blk_count 0
+    foreach inst [$block getInsts] {
+      set mname  [[$inst getMaster] getName]
+      set orient [$inst getOrient]
+      set halo   [_macro_halo_dbu macro_halos_um $mname $orient]
+      if {$halo eq ""} { continue }
+
+      lassign $halo hl hr hb ht
+      set bbox [$inst getBBox]
+      set ix0 [$bbox xMin]; set iy0 [$bbox yMin]
+      set ix1 [$bbox xMax]; set iy1 [$bbox yMax]
+
+      if {$hl > 0} { incr blk_count [_add_blk $block $die [expr {$ix0 - $hl}] $iy0 $ix0 $iy1] }
+      if {$hr > 0} { incr blk_count [_add_blk $block $die $ix1 $iy0 [expr {$ix1 + $hr}] $iy1] }
+      if {$hb > 0} { incr blk_count [_add_blk $block $die $ix0 [expr {$iy0 - $hb}] $ix1 $iy0] }
+      if {$ht > 0} { incr blk_count [_add_blk $block $die $ix0 $iy1 $ix1 [expr {$iy1 + $ht}]] }
+    }
+    puts "INFO: Created $blk_count explicit per-edge macro placement blockage strips."
+
+    # Keep full-height Metal4 VPWR/VGND dbBPin stripes so every LEF PORT rect is within 10 um
+    # of both top and bottom die edges (required by Tiny Tapeout Pin check).
   }
 }

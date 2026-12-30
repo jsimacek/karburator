@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Karburator Top-Level ASIC (tt_um_karburator):
- *   - 4-bit Full-Duplex QSPI Slave (60 MHz oversampled CDC)
+ *   - 4-bit Full-Duplex QSPI Slave (qspi_sclk front-end + async Gray-pointer CDC FIFOs)
  *   - NUM_PAIRS (default 4 = 8 cores) x core_pair macro units
  *   - 12-Pin Crossbar + Global 16-bit Timestamp Counter
  */
@@ -36,7 +36,7 @@ module tt_um_karburator #(
   reg [15:0] ts_counter;
   reg [9:0]  ts_prescale_cnt;
   reg [7:0]  ts_latch_hi;
-  reg [79:0] pad_cfg;        // 10 x 8b (PAD_CFG[0..9])
+  wire [79:0] pad_cfg;       // 10 x 8b (PAD_CFG[0..9], latch-based)
 
   // QSPI Slave signals
   wire [2:0]  qspi_sel_core;
@@ -110,8 +110,8 @@ module tt_um_karburator #(
   wire [8:0] sel_host_rdata = host_rdata_chain;
   wire [7:0] csr_rdata_mux  = qspi_csr_is_core ? host_rdata_chain[7:0] : global_csr_rdata;
 
-  // QSPI Slave Instance
-  qspi_slave u_qspi (
+  // QSPI Slave Instance (qspi_sclk-clocked front-end + async CDC FIFOs)
+  qspi_slave_async u_qspi (
       .clk               (clk),
       .rst_n             (rst_n),
       .qspi_sclk         (ui_in[4]),
@@ -178,7 +178,6 @@ module tt_um_karburator #(
       ts_counter      <= 16'd0;
       ts_prescale_cnt <= 10'd0;
       ts_latch_hi     <= 8'd0;
-      pad_cfg         <= 80'd0;
     end else begin
       if (any_ts_clr) begin
         ts_counter      <= 16'd0;
@@ -209,21 +208,32 @@ module tt_um_karburator #(
           5'h05: irq_mask   <= qspi_csr_wdata;
           5'h06: err_status <= err_status & ~qspi_csr_wdata;
           5'h08: ts_cfg     <= {5'd0, qspi_csr_wdata[2:0]}; // [3]=W1C clear pulse only
-          5'h10: pad_cfg[0*8 +: 8] <= qspi_csr_wdata;
-          5'h11: pad_cfg[1*8 +: 8] <= qspi_csr_wdata;
-          5'h12: pad_cfg[2*8 +: 8] <= qspi_csr_wdata;
-          5'h13: pad_cfg[3*8 +: 8] <= qspi_csr_wdata;
-          5'h14: pad_cfg[4*8 +: 8] <= qspi_csr_wdata;
-          5'h15: pad_cfg[5*8 +: 8] <= qspi_csr_wdata;
-          5'h16: pad_cfg[6*8 +: 8] <= qspi_csr_wdata;
-          5'h17: pad_cfg[7*8 +: 8] <= qspi_csr_wdata;
-          5'h18: pad_cfg[8*8 +: 8] <= qspi_csr_wdata;
-          5'h19: pad_cfg[9*8 +: 8] <= qspi_csr_wdata;
           default: ;
         endcase
       end
     end
   end
+
+  // PAD_CFG[0..9] latch-based storage (shared 8b dllrq_1 staging + lgcp_1/dlhrq_1 per byte)
+  wire [7:0] global_csr_wdata_lat;
+  latch_stage #(.WIDTH(8)) u_pad_cfg_stage (
+      .clk   (clk),
+      .rst_n (rst_n),
+      .d     (qspi_csr_wdata),
+      .q     (global_csr_wdata_lat)
+  );
+  genvar pc_i;
+  generate
+    for (pc_i = 0; pc_i < 10; pc_i = pc_i + 1) begin : gen_pad_cfg
+      latch_reg #(.WIDTH(8)) u_pad_cfg (
+          .clk       (clk),
+          .rst_n     (rst_n),
+          .wen       (qspi_csr_wr_en && !qspi_csr_is_core && (qspi_csr_addr == (5'h10 + pc_i[4:0]))),
+          .wdata_lat (global_csr_wdata_lat),
+          .q         (pad_cfg[pc_i*8 +: 8])
+      );
+    end
+  endgenerate
 
   // Core Pairs (1..4) with #W <-> #E daisy-chained host, status & pad bus
   wire       chain_rst_n            [0:4];

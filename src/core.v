@@ -100,7 +100,6 @@ module core #(
   reg [7:0]  pc;
   reg [15:0] ir_hold;
   reg        use_ir_hold;
-  reg        fetch_valid;
   reg        squash_next;
   reg        run_prev;
 
@@ -171,6 +170,7 @@ module core #(
       .rx_data      (phy_rx_data),
       .rx_full      (buf_rx_full),
       .rx_in        (rx_in),
+      .aux_in       (aux_in),
       .phy_tx_d     (phy_tx_d_w),
       .phy_side0    (phy_side0_w),
       .phy_oe       (phy_oe_w),
@@ -203,7 +203,7 @@ module core #(
       buf_flag
   };
 
-  // Current instruction
+  // Current instruction (ir_hold breaks long SRAM A_DOUT -> sram_addr paths)
   wire [15:0] instr = use_ir_hold ? ir_hold : imem_rdata;
   wire [2:0]  op    = instr[15:13];
   wire [4:0]  sd    = instr[12:8];
@@ -295,7 +295,7 @@ module core #(
     end
   end
 
-  wire exec_now = core_run && fetch_valid && !squash_next && tick_en && (delay_cnt == 5'd0) && !instr_stall;
+  wire exec_now = core_run && run_prev && !squash_next && tick_en && (delay_cnt == 5'd0) && !instr_stall;
 
   // Taken JMP evaluation
   reg jmp_take;
@@ -375,7 +375,6 @@ module core #(
       pc            <= 8'd0;
       ir_hold       <= 16'd0;
       use_ir_hold   <= 1'b0;
-      fetch_valid   <= 1'b0;
       squash_next   <= 1'b0;
       run_prev      <= 1'b0;
 
@@ -446,7 +445,6 @@ module core #(
       // Core Run & Pipeline
       if (!core_run) begin
         pc            <= 8'd0;
-        fetch_valid   <= 1'b0;
         use_ir_hold   <= 1'b0;
         squash_next   <= 1'b0;
         div_cnt       <= 16'd0;
@@ -476,7 +474,6 @@ module core #(
         // Prefetch & squash handling
         if (run_rising) begin
           pc          <= 8'd0;
-          fetch_valid <= 1'b1; // imem_rdata will be valid next cycle
           squash_next <= 1'b0;
           use_ir_hold <= 1'b0;
           div_cnt     <= 16'd0;
@@ -489,7 +486,7 @@ module core #(
           // Halted until stopped
         end else begin
           // Hold IR if stalled or waiting on div/delay
-          if (!exec_now && !use_ir_hold && fetch_valid) begin
+          if (!exec_now && !use_ir_hold && run_prev) begin
             ir_hold     <= imem_rdata;
             use_ir_hold <= 1'b1;
           end
