@@ -58,6 +58,9 @@ async def csr_rd(dut, is_core, core_id, addr):
     await qspi_start(dut)
     await qspi_xfer_byte(dut, hdr, capture=False)
     await qspi_xfer_byte(dut, addr & 0x1F, capture=False)
+    # 2 dummy turnaround bytes for async qspi_sclk <-> clk CDC round-trip
+    await qspi_xfer_byte(dut, 0x00, capture=False)
+    await qspi_xfer_byte(dut, 0x00, capture=False)
     val = await qspi_xfer_byte(dut, 0x00, capture=True)
     await qspi_stop(dut)
     return val

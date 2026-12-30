@@ -1,0 +1,8 @@
+# running in hs_phy/src/
+read -formal hs_phy.sv
+prep -top hs_phy
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

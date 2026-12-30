@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v qspi_slave.v core_pair.v circ_buf_pair.v pin_crossbar.v core.v hs_phy.v
+PROJECT_SOURCES = project.v qspi_slave_async.v qspi_cdc_fifo.v core_pair.v circ_buf_pair.v pin_crossbar.v core.v hs_phy.v
 
 ifneq ($(GATES),yes)
 
@@ -14,6 +14,7 @@ ifneq ($(GATES),yes)
 SIM_BUILD				= sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 VERILOG_SOURCES += $(PWD)/rm_ihpsg13_1p_64x16_c2_sim.v
+VERILOG_SOURCES += $(PWD)/sg13cmos5l_latch_sim.v
 
 else
 

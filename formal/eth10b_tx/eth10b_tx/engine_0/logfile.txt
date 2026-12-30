@@ -1,0 +1,44 @@
+======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw"
+Warning: The last 6 outputs are interpreted as constraints.
+VarMax = 300. FrameMax = 10000. QueMax = 0. TimeMax = 179. MonoCNF = no. SkipGen = no. SolveAll = no.
+Frame Clauses                                                     Max Queue Flops Time
+1 : 0 4                                                                 1     4      0.01 sec  T/O =  0  PRV =  0
+2 : 0 11 13                                                             4    20      0.02 sec  T/O =  0  PRV =  0
+3 : 0 10 9 10 ~5                                                         3    34      0.03 sec  T/O =  0  PRV =  0
+Proved output 3 in frame 3.
+4 : 0 10 10 11 14 ~10                                                    5    39      0.04 sec  T/O =  0  PRV =  1
+5 : 0 10 10 10 5 7 ~15                                                   3    40      0.05 sec  T/O =  0  PRV =  1
+Proved output 2 in frame 5.
+6 : 0 11 11 11 5 7 14 ~19                                                7    49      0.06 sec  T/O =  0  PRV =  2
+Proved output 1 in frame 6.
+7 : 0 10 5 8 3 3 1 7 ~26                                                 0    49      0.07 sec  T/O =  0  PRV =  3
+8 : 0 10 5 6 3 3 1 2 5 ~26                                               0    49      0.07 sec  T/O =  0  PRV =  3
+9 : 0 10 5 6 3 3 1 2 2 3 ~26                                             0    49      0.08 sec  T/O =  0  PRV =  3
+10 : 0 10 5 6 3 3 1 2 2 2 1 ~26                                           0    49      0.08 sec  T/O =  0  PRV =  3
+11 : 0 10 5 6 3 3 1 2 2 3 4 8 ~26                                         4    49      0.09 sec  T/O =  0  PRV =  3
+12 : 0 10 5 6 3 3 1 1 1 1 1 1 4 ~29                                       0    49      0.09 sec  T/O =  0  PRV =  3
+13 : 0 10 5 6 3 3 1 1 1 1 1 1 1 3 ~29                                     0    49      0.10 sec  T/O =  0  PRV =  3
+14 : 0 10 5 6 3 3 1 1 1 1 1 1 1 2 1 ~29                                   0    49      0.10 sec  T/O =  0  PRV =  3
+15 : 0 10 5 6 3 3 4 5 8 6 9 7 4 4 2 0 ~29                                20    51      0.14 sec  T/O =  0  PRV =  3
+15 : 0 10 5 6 3 3 4 5 8 7 10 7 4 8 10 11 ~29                             17    51      0.15 sec  T/O =  0  PRV =  3
+16 : 0 10 5 6 3 3 4 4 3 3 2 2 2 4 7 4 9 ~29                               0    51      0.16 sec  T/O =  0  PRV =  3
+17 : 0 10 5 6 3 3 4 4 3 3 2 2 2 4 5 4 5 4 ~29                             0    51      0.17 sec  T/O =  0  PRV =  3
+18 : 0 10 5 6 3 3 4 4 3 3 2 2 2 4 5 4 5 1 3 ~29                           0    51      0.17 sec  T/O =  0  PRV =  3
+19 : 0 10 5 6 3 3 4 4 3 3 2 2 2 4 5 4 5 1 2 1 ~29                         0    51      0.18 sec  T/O =  0  PRV =  3
+20 : 0 10 5 6 3 3 4 5 5 4 4 4 4 7 7 4 6 5 4 2 12 ~29                     25    52      0.22 sec  T/O =  0  PRV =  3
+20 : 0 10 5 6 3 3 4 5 5 4 4 4 4 7 7 4 6 5 4 3 15 ~29                      4    52      0.22 sec  T/O =  0  PRV =  3
+Proved output 0 in frame 20.
+21 : 0 9 5 4 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ~44                      0    52      0.23 sec  T/O =  0  PRV =  4
+Block =   20  Oblig =   418  Clause =   199  Call =  2996 (sat=65.6%)  Cex =   0  Start =   2
+SAT solving =     0.14 sec ( 62.05 %)
+unsat     =     0.03 sec ( 10.85 %)
+sat       =     0.12 sec ( 51.20 %)
+Generalize  =     0.09 sec ( 38.99 %)
+Push clause =     0.06 sec ( 26.38 %)
+Ternary sim =     0.01 sec (  5.81 %)
+Containment =     0.00 sec (  0.06 %)
+CNF compute =     0.01 sec (  4.80 %)
+Refinement  =     0.00 sec (  0.00 %)
+TOTAL       =     0.23 sec (100.00 %)
+Property proved.  Time =     0.24 sec
+Counter-example is not available.

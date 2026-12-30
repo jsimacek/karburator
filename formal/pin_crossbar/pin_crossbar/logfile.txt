@@ -1,0 +1,199 @@
+SBY  0:30:09 [pin_crossbar] Removing directory '/home/jirka/git/karburator/formal/pin_crossbar/pin_crossbar'.
+SBY  0:30:09 [pin_crossbar] Copy '/home/jirka/git/karburator/formal/pin_crossbar/pin_crossbar.sv' to '/home/jirka/git/karburator/formal/pin_crossbar/pin_crossbar/src/pin_crossbar.sv'.
+SBY  0:30:09 [pin_crossbar] engine_0: abc pdr
+SBY  0:30:09 [pin_crossbar] base: starting process "cd pin_crossbar/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY  0:30:09 [pin_crossbar] base: finished (returncode=0)
+SBY  0:30:09 [pin_crossbar] prep: starting process "cd pin_crossbar/model; yosys -ql design_prep.log design_prep.ys"
+SBY  0:30:09 [pin_crossbar] prep: finished (returncode=0)
+SBY  0:30:09 [pin_crossbar] aig: starting process "cd pin_crossbar/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_tx_d [0] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_tx_d [1] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_tx_d [2] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_tx_d [3] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_tx_d [4] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_tx_d [5] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_tx_d [6] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_tx_d [7] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side0 [0] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side0 [1] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side0 [2] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side0 [3] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side0 [4] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side0 [5] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side0 [6] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side0 [7] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side1 [0] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side1 [1] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side1 [2] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side1 [3] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side1 [4] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side1 [5] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side1 [6] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_side1 [7] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_oe [0] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_oe [1] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_oe [2] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_oe [3] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_oe [4] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_oe [5] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_oe [6] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\core_oe [7] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [0] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [1] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [2] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [3] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [4] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [5] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [6] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [7] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [8] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [9] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [10] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [11] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [12] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [13] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [14] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [15] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [16] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [17] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [18] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [19] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [20] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [21] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [22] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [23] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [24] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [25] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [26] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [27] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [28] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [29] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [30] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [31] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [32] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [33] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [34] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [35] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [36] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [37] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [38] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [39] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [40] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [41] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [42] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [43] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [44] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [45] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [46] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [47] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [48] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [49] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [50] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [51] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [52] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [53] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [54] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [55] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [56] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [57] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [58] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [59] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [60] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [61] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [62] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [63] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [64] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [65] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [66] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [67] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [68] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [69] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [70] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [71] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [72] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [73] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [74] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [75] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [76] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [77] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [78] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating undriven bit pin_crossbar.\pad_cfg [79] like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: Warning: Treating a total of 112 undriven bits in pin_crossbar like $anyseq.
+SBY  0:30:09 [pin_crossbar] aig: finished (returncode=0)
+SBY  0:30:09 [pin_crossbar] engine_0: starting process "cd pin_crossbar; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw'"
+SBY  0:30:09 [pin_crossbar] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw"
+SBY  0:30:09 [pin_crossbar] engine_0: Warning: The network has no constraints.
+SBY  0:30:09 [pin_crossbar] engine_0: VarMax = 300. FrameMax = 10000. QueMax = 0. TimeMax = 1099. MonoCNF = no. SkipGen = no. SolveAll = no.
+SBY  0:30:09 [pin_crossbar] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY  0:30:09 [pin_crossbar] engine_0: 1 : 0 0                                                                 0     0      0.00 sec  T/O =  0  PRV =  0
+SBY  0:30:09 [pin_crossbar] engine_0: 2 : 0 0 0                                                               0     0      0.00 sec  T/O =  0  PRV =  0
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 0 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 1 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 2 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 3 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 4 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 5 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 6 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 7 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 8 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 9 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 10 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 11 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 12 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 13 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 14 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 15 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 16 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 17 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 18 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 19 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 20 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 21 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 22 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 23 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 24 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 25 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 26 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 27 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 28 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 29 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 30 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 31 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 32 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 33 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 34 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 35 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 36 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 37 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 38 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 39 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 40 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 41 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 42 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 43 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 44 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 45 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 46 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 47 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 48 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Proved output 49 in frame 50 (converged).
+SBY  0:30:09 [pin_crossbar] engine_0: Block =    0  Oblig =     0  Clause =     0  Call =   100 (sat=0.0%)  Cex =   0  Start =   0
+SBY  0:30:09 [pin_crossbar] engine_0: SAT solving =     0.00 sec (  0.03 %)
+SBY  0:30:09 [pin_crossbar] engine_0: unsat     =     0.00 sec (  0.03 %)
+SBY  0:30:09 [pin_crossbar] engine_0: sat       =     0.00 sec (  0.00 %)
+SBY  0:30:09 [pin_crossbar] engine_0: Generalize  =     0.00 sec (  0.00 %)
+SBY  0:30:09 [pin_crossbar] engine_0: Push clause =     0.00 sec (  0.00 %)
+SBY  0:30:09 [pin_crossbar] engine_0: Ternary sim =     0.00 sec (  0.00 %)
+SBY  0:30:09 [pin_crossbar] engine_0: Containment =     0.00 sec (  0.00 %)
+SBY  0:30:09 [pin_crossbar] engine_0: CNF compute =     0.00 sec (  0.00 %)
+SBY  0:30:09 [pin_crossbar] engine_0: Refinement  =     0.00 sec (  0.00 %)
+SBY  0:30:09 [pin_crossbar] engine_0: TOTAL       =     0.01 sec (100.00 %)
+SBY  0:30:09 [pin_crossbar] engine_0: Property proved.  Time =     0.01 sec
+SBY  0:30:09 [pin_crossbar] engine_0: Counter-example is not available.
+SBY  0:30:09 [pin_crossbar] engine_0: finished (returncode=0)
+SBY  0:30:09 [pin_crossbar] engine_0: Status returned by engine: PASS
+SBY  0:30:09 [pin_crossbar] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  0:30:09 [pin_crossbar] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  0:30:09 [pin_crossbar] summary: engine_0 (abc pdr) returned PASS
+SBY  0:30:09 [pin_crossbar] summary: engine_0 did not produce any traces
+SBY  0:30:09 [pin_crossbar] DONE (PASS, rc=0)

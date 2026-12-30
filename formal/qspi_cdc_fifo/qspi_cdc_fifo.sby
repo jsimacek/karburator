@@ -1,0 +1,14 @@
+[options]
+mode prove
+multiclock on
+aigsmt none
+
+[engines]
+abc pdr
+
+[script]
+read -formal qspi_cdc_fifo.sv
+prep -top qspi_cdc_fifo
+
+[files]
+qspi_cdc_fifo.sv
