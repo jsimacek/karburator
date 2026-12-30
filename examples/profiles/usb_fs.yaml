@@ -1,0 +1,43 @@
+# ============================================================================
+# Karburator Profile: Full-Speed USB 12 Mbps External Loopback
+# ============================================================================
+# Wires Core 0 (TX) and Core 1 (RX) for an external D+/D- loopback test.
+# Core behavior (clk_div, exec, buffer, phy) lives inside the .asm pragmas;
+# this profile only assigns chip pins, interrupts, and parameter overrides.
+#
+# External test wiring:
+#   uio0 (TX D+) -> uio2 (RX D+)
+#   uio1 (TX D-) -> uio3 (RX D- / aux_in for SE0 EOP detection)
+# ============================================================================
+
+name: usb_fs
+description: "Full-Speed USB 12 Mbps TX + RX external loopback (NRZI + bit-stuffing + CRC-16)"
+
+# Allow IRQ assertions from any active core to drive uo_out[4] (IRQ pin)
+irq_mask: all
+
+# Output pad crossbar mapping (PAD_CFG registers)
+pads:
+  uio0:                  # Core 0 primary output -> USB D+
+    core: 0
+    sig: tx_d
+    drive: core_oe       # tristate when HS_PHY releases the bus after EOP
+  uio1:                  # Core 0 side0 output -> USB D- (complementary diff)
+    core: 0
+    sig: side0
+    drive: core_oe
+
+# Active cores (program pragmas supply clk_div / exec / buffer / phy defaults)
+cores:
+  - id: 0
+    name: usb_fs_tx
+    program: ../programs/usb_fs.asm
+
+  - id: 1
+    name: usb_fs_rx
+    program: ../programs/usb_fs_rx.asm
+    pins:
+      rx: uio2           # USB D+ input into Core 1 HS_PHY RX
+      aux: uio3          # USB D- input for true SE0 (D+=0, D-=0) EOP detection
+    vars:
+      se0_eof: true      # override .param se0_eof default (false -> true)
