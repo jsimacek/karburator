@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "OpenROAD.GeneratePDN": "Karburator.GeneratePDN",
+      "+Karburator.GeneratePDN": "Karburator.AddPgStraps",
+      "+Karburator.AddPgStraps": "Karburator.CheckPowerGrid",
+      "+Odb.CustomIOPlacement": "Karburator.AddPlacementBlockages"
+    }
+  },
+  "PG_STRAPS": [
+    {
+      "net": "VGND",
+      "layer": "Metal4",
+      "extend_macro_pins": {
+        "instance_substr": "u_pair",
+        "pin_y_min_um": 680.0,
+        "to_y_um": 689.6,
+        "overlap_um": 0.5
+      },
+      "reason": "Extend core_pair top-edge VGND Metal4 pin tips to packed bottom PG bus"
+    },
+    {
+      "net": "VPWR",
+      "layer": "Metal4",
+      "extend_macro_pins": {
+        "instance_substr": "u_pair",
+        "pin_y_min_um": 680.0,
+        "to_y_um": 691.2,
+        "overlap_um": 0.5
+      },
+      "reason": "Extend core_pair top-edge VPWR Metal4 pin tips to packed bottom PG bus"
+    },
+    {
+      "net": "VGND",
+      "layer": "Metal3",
+      "box": "30.0 688.4 1690.0 689.6",
+      "connect_layer": "Metal4",
+      "via_name": "Via3_s",
+      "reason": "Packed top-corridor VGND Metal3 bus (clears 688.06 um, frees 19.44 um highway at y=691.2-710.64)"
+    },
+    {
+      "net": "VPWR",
+      "layer": "Metal3",
+      "box": "30.0 690.0 1690.0 691.2",
+      "connect_layer": "Metal4",
+      "via_name": "Via3_s",
+      "reason": "Packed top-corridor VPWR Metal3 bus (frees 19.44 um highway at y=691.2-710.64)"
+    }
+  ],
+  "PLACEMENT_BLOCKAGES": [
+    {
+      "box": "99.84 687.96 1724.16 710.64",
+      "reason": "Top corridor above core_pair macros: keep clear for global routing / TT pin access"
+    },
+    {
+      "box": "1701.12 0 1724.16 687.96",
+      "reason": "Right-edge 23 um routing highway outside PDN grid: keep empty of cells/fillers/endcaps so no floating PSM-0038/0039"
+    }
+  ],
+  "DESIGN_NAME": "tt_um_karburator",
+  "VERILOG_FILES": [
+    "dir::../../src/project.v",
+    "dir::../../src/qspi_slave_async.v",
+    "dir::../../src/qspi_cdc_fifo.v",
+    "dir::../../src/pin_crossbar.v",
+    "dir::../../src/circ_buf_pair.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 16.67,
+  "PNR_SDC_FILE": "dir::top_macro.sdc",
+  "SIGNOFF_SDC_FILE": "dir::top_macro.sdc",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": "0 0 1724.16 710.64",
+  "FP_DEF_TEMPLATE": "dir::../../tt/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def",
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "RT_MAX_LAYER": "Metal4",
+  "GRT_LAYER_ADJUSTMENTS": [
+    0,
+    0.01,
+    0.1,
+    0.1,
+    0
+  ],
+  "GRT_ALLOW_CONGESTION": 1,
+  "FP_MACRO_HORIZONTAL_HALO": 0.0,
+  "FP_MACRO_VERTICAL_HALO": 0.0,
+  "PDN_CONNECT_MACROS_TO_GRID": true,
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "PDN_MACRO_CONNECTIONS": [
+    ".*u_pair.* VPWR VGND VPWR VGND"
+  ],
+  "PDN_HORIZONTAL_HALO": 0,
+  "PDN_VERTICAL_HALO": 0,
+  "PDN_OBSTRUCTIONS": [
+    "Metal1 1701.12 0 1724.16 687.96",
+    "Metal2 1701.12 0 1724.16 687.96",
+    "Metal3 1701.12 0 1724.16 687.96",
+    "Metal4 1701.12 0 1724.16 687.96"
+  ],
+  "PDN_MULTILAYER": 0,
+  "PDN_VPITCH": 44.96,
+  "PDN_VSPACING": 1.8,
+  "PDN_VWIDTH": 1.2,
+  "PDN_VOFFSET": 29.44,
+  "MACROS": {
+    "core_pair": {
+      "gds": [
+        "dir::../../runs/core_pair_v40/final/gds/core_pair.gds"
+      ],
+      "lef": [
+        "dir::../../runs/core_pair_v40/final/lef/core_pair.lef"
+      ],
+      "vh": [
+        "dir::core_pair_bb.v"
+      ],
+      "lib": {
+        "nom_typ_1p20V_25C": [
+          "dir::../../runs/core_pair_v40/final/lib/nom_typ_1p20V_25C/core_pair__nom_typ_1p20V_25C.lib"
+        ],
+        "nom_fast_1p32V_m40C": [
+          "dir::../../runs/core_pair_v40/final/lib/nom_fast_1p32V_m40C/core_pair__nom_fast_1p32V_m40C.lib"
+        ],
+        "nom_slow_1p08V_125C": [
+          "dir::../../runs/core_pair_v40/final/lib/nom_slow_1p08V_125C/core_pair__nom_slow_1p08V_125C.lib"
+        ]
+      },
+      "instances": {
+        "gen_pair[0].gen_active_pair.u_pair": {
+          "location": [
+            99.84,
+            7.56
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[1].gen_active_pair.u_pair": {
+          "location": [
+            500.16,
+            7.56
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[2].gen_active_pair.u_pair": {
+          "location": [
+            900.48,
+            7.56
+          ],
+          "orientation": "N"
+        },
+        "gen_pair[3].gen_active_pair.u_pair": {
+          "location": [
+            1300.80,
+            7.56
+          ],
+          "orientation": "N"
+        }
+      }
+    }
+  },
+  "PL_TARGET_DENSITY_PCT": 60,
+  "PL_MAX_PHI_COEFFICIENT": 0.98,
+  "GPL_CELL_PADDING": 1,
+  "DPL_CELL_PADDING": 0,
+  "PL_MAX_DISPLACEMENT_X": 1500,
+  "PL_MAX_DISPLACEMENT_Y": 200,
+  "SYNTH_STRATEGY": "AREA 2",
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+  "RUN_CTS": 1,
+  "RUN_LINTER": 0,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": false,
+  "MAX_FANOUT_CONSTRAINT": 16,
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_KLAYOUT_DRC": 1,
+  "RUN_MAGIC_DRC": 0,
+  "RUN_LVS": 1
+}
