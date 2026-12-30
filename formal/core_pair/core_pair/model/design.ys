@@ -1,0 +1,15 @@
+# running in core_pair/src/
+read -formal dual_latch_formal.v
+read -formal sram_formal.v
+read -formal hs_phy.v
+read -formal core.v
+read -formal circ_buf_pair.v
+read -formal core_pair.sv
+delete latch_bank_16x9 latch_stage latch_reg
+prep -top core_pair
+flatten; opt -full; setundef -zero
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

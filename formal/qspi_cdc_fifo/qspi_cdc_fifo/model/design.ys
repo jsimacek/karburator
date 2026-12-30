@@ -1,0 +1,8 @@
+# running in qspi_cdc_fifo/src/
+read -formal qspi_cdc_fifo.sv
+prep -top qspi_cdc_fifo
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

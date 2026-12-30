@@ -1,0 +1,10 @@
+# running in circ_buf_pair/src/
+read -formal dual_latch_formal.v
+read -formal circ_buf_pair.sv
+delete latch_bank_16x9 latch_stage latch_reg
+prep -top circ_buf_pair
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

@@ -1,0 +1,55 @@
+SBY  0:30:00 [qspi_cdc_fifo] Removing directory '/home/jirka/git/karburator/formal/qspi_cdc_fifo/qspi_cdc_fifo'.
+SBY  0:30:00 [qspi_cdc_fifo] Copy '/home/jirka/git/karburator/formal/qspi_cdc_fifo/qspi_cdc_fifo.sv' to '/home/jirka/git/karburator/formal/qspi_cdc_fifo/qspi_cdc_fifo/src/qspi_cdc_fifo.sv'.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: abc pdr
+SBY  0:30:01 [qspi_cdc_fifo] base: starting process "cd qspi_cdc_fifo/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY  0:30:01 [qspi_cdc_fifo] base: Warning: Replacing memory \mem with list of registers. See qspi_cdc_fifo.sv:65
+SBY  0:30:01 [qspi_cdc_fifo] base: finished (returncode=0)
+SBY  0:30:01 [qspi_cdc_fifo] prep: starting process "cd qspi_cdc_fifo/model; yosys -ql design_prep.log design_prep.ys"
+SBY  0:30:01 [qspi_cdc_fifo] prep: finished (returncode=0)
+SBY  0:30:01 [qspi_cdc_fifo] aig: starting process "cd qspi_cdc_fifo/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY  0:30:01 [qspi_cdc_fifo] aig: finished (returncode=0)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: starting process "cd qspi_cdc_fifo; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw'"
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw"
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Warning: The network has no constraints.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: VarMax = 300. FrameMax = 10000. QueMax = 0. TimeMax = 219. MonoCNF = no. SkipGen = no. SolveAll = no.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 1 : 0 6                                                                 1     6      0.00 sec  T/O =  0  PRV =  0
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 2 : 0 28 34                                                             3    42      0.01 sec  T/O =  0  PRV =  0
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Proved output 1 in frame 2.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Proved output 4 in frame 2.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 3 : 0 15 19 30 ~2                                                        2    48      0.01 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 4 : 0 12 11 22 31 ~2                                                     3    50      0.02 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 5 : 0 12 10 11 24 30 ~2                                                  2    50      0.02 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 6 : 0 12 10 10 12 23 37 ~2                                               3    50      0.03 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 7 : 0 12 10 9 11 11 26 34 ~4                                             2    50      0.04 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 8 : 0 12 10 9 11 11 14 28 39 ~6                                          2    50      0.04 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 9 : 0 12 10 9 11 11 14 8 25 38 ~12                                       2    50      0.05 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 10 : 0 12 10 9 11 11 14 8 13 31 34 ~18                                    2    50      0.06 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 11 : 0 12 10 9 11 11 14 8 13 15 20 39 ~27                                 2    50      0.07 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 12 : 0 12 10 9 11 11 14 8 13 15 16 25 29 ~40                              2    50      0.08 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 13 : 0 12 10 9 11 11 14 8 13 15 16 7 2 45 ~45                             2    50      0.09 sec  T/O =  0  PRV =  2
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Proved output 0 in frame 13.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Proved output 2 in frame 13.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Proved output 3 in frame 13.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Proved output 5 in frame 13.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: 14 : 0 12 10 9 11 11 14 8 13 15 16 7 0 0 0 ~90                            0    50      0.09 sec  T/O =  0  PRV =  6
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Block =   55  Oblig =   453  Clause =   283  Call =  2967 (sat=64.8%)  Cex =   0  Start =   1
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: SAT solving =     0.05 sec ( 47.83 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: unsat     =     0.00 sec (  4.31 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: sat       =     0.04 sec ( 43.51 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Generalize  =     0.02 sec ( 19.73 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Push clause =     0.03 sec ( 27.42 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Ternary sim =     0.00 sec (  1.08 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Containment =     0.00 sec (  0.07 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: CNF compute =     0.00 sec (  2.44 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Refinement  =     0.00 sec (  0.00 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: TOTAL       =     0.10 sec (100.00 %)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Property proved.  Time =     0.10 sec
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Counter-example is not available.
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: finished (returncode=0)
+SBY  0:30:01 [qspi_cdc_fifo] engine_0: Status returned by engine: PASS
+SBY  0:30:01 [qspi_cdc_fifo] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  0:30:01 [qspi_cdc_fifo] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  0:30:01 [qspi_cdc_fifo] summary: engine_0 (abc pdr) returned PASS
+SBY  0:30:01 [qspi_cdc_fifo] summary: engine_0 did not produce any traces
+SBY  0:30:01 [qspi_cdc_fifo] DONE (PASS, rc=0)

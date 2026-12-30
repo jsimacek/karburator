@@ -1,0 +1,16 @@
+[options]
+mode prove
+aigsmt none
+
+[engines]
+abc pdr
+
+[script]
+read -formal dual_latch_formal.v
+read -formal circ_buf_pair.sv
+delete latch_bank_16x9 latch_stage latch_reg
+prep -top circ_buf_pair
+
+[files]
+dual_latch_formal.v
+circ_buf_pair.sv
