@@ -10,11 +10,11 @@
 ;
 ; Overridable parameters (set via `vars:` in the profile YAML):
 ;   bit_div      - clk cycles per full Manchester bit (6 = 10 Mbps @ 60 MHz)
-;   idle_timeout - bit-times of idle before TP_IDL/EOF (3 bit-times)
+;   idle_timeout_bits - bit-times of idle before TP_IDL/EOF (3 bit-times -> 18 clk @ bit_div=6)
 ; ============================================================================
 
 .param bit_div = 6
-.param idle_timeout = 3
+.param idle_timeout_bits = 3
 
 ; --- Core setup pragmas (self-contained defaults; profile may override) -----
 .side_bits 0              ; no inline side-set bits (RX-only core)
@@ -23,9 +23,9 @@
 .buffer rx_only           ; allocate full 16x9b buffer for core->host RX data
 
 ; 10BASE-T PHY mode:
-;   mode=10base_t -> Manchester decoding + TP_IDL end-of-frame detection
-;   lsb_first     -> Ethernet receives least-significant bit first
-.phy mode=10base_t lsb_first=true bit_div=$bit_div idle_timeout=$idle_timeout
+;   mode=manch -> Manchester decoding + TP_IDL end-of-frame detection
+;   lsb_first  -> Ethernet receives least-significant bit first
+.phy mode=manch lsb_first=true bit_div=$bit_div idle_timeout_bits=$idle_timeout_bits
 
 ; --- Main loop --------------------------------------------------------------
 loop:

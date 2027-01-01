@@ -323,6 +323,7 @@ let apply_pragma (setup : core_setup) ~vars ~defines dir rest =
         | "autopull" -> setup.autopull <- parse_bool v
         | "jmp_pin" -> setup.jmp_pin_aux <- if String.Caseless.equal v "aux" then 1 else 0
         | "hs_phy" -> setup.hs_phy_en <- parse_bool v
+        | "side_bits" -> setup.side_bits <- resolve_i v
         | _ -> failf "unknown .exec key: %S" k)
       | None -> failf "expected k=v in .exec, got %S" tok)
   | ".cond" ->
@@ -340,17 +341,83 @@ let apply_pragma (setup : core_setup) ~vars ~defines dir rest =
       | None -> failf "expected k=v in .cond, got %S" tok)
   | ".phy" ->
     setup.hs_phy_en <- 1;
+    let set_bit r bit b =
+      let mask = 1 lsl bit in
+      r := if b <> 0 then !r lor mask else !r land lnot mask
+    in
+    let set_field r shift width v =
+      let mask = ((1 lsl width) - 1) lsl shift in
+      r := (!r land lnot mask) lor ((v land ((1 lsl width) - 1)) lsl shift)
+    in
+    let c0 = ref setup.phy_cfg0 in
+    let c3 = ref setup.phy_cfg3 in
+    let idle_bits = ref None in
+    let idle_cycles = ref false in
     List.iter rest ~f:(fun tok ->
       match String.lsplit2 tok ~on:'=' with
       | Some (k, v) -> (
         let v = resolve_s v in
         match String.lowercase k with
-        | "cfg0" -> setup.phy_cfg0 <- resolve_i v
+        | "cfg0" -> c0 := resolve_i v
         | "cfg1" -> setup.phy_cfg1 <- resolve_i v
-        | "cfg2" -> setup.phy_cfg2 <- resolve_i v
-        | "cfg3" -> setup.phy_cfg3 <- resolve_i v
+        | "cfg2" -> setup.phy_cfg2 <- resolve_i v; idle_cycles := true
+        | "cfg3" -> c3 := resolve_i v
+        | "mode" ->
+          let m =
+            match String.lowercase v with
+            | "nrz" -> Isa.Phy_mode.(to_int Nrz)
+            | "manch" -> Isa.Phy_mode.(to_int Manch)
+            | "nrzi_space" -> Isa.Phy_mode.(to_int Nrzi_space)
+            | "nrz_stuff" -> Isa.Phy_mode.(to_int Nrz_stuff)
+            | other -> failf "unknown .phy mode: %S" other
+          in
+          set_field c0 0 2 m
+        | "stuff" ->
+          let s =
+            match String.lowercase v with
+            | "auto" -> Isa.Stuff_cfg.(to_int Auto)
+            | "off" -> Isa.Stuff_cfg.(to_int Off)
+            | "ones" -> Isa.Stuff_cfg.(to_int Ones_x6)
+            | "same" -> Isa.Stuff_cfg.(to_int Same_x5)
+            | other -> failf "unknown .phy stuff: %S" other
+          in
+          set_field c0 6 2 s
+        | "crc" -> (
+          match String.lowercase v with
+          | "off" -> set_bit c0 2 0
+          | "crc16" ->
+            set_bit c0 2 1;
+            set_bit c0 3 0;
+            set_field c3 4 2 Isa.Crc_poly_ext.(to_int Legacy_15_16)
+          | "crc15" ->
+            set_bit c0 2 1;
+            set_bit c0 3 1;
+            set_field c3 4 2 Isa.Crc_poly_ext.(to_int Legacy_15_16)
+          | "crc32_ieee" ->
+            set_bit c0 2 1;
+            set_field c3 4 2 Isa.Crc_poly_ext.(to_int Crc32_ieee)
+          | other -> failf "unknown .phy crc: %S" other)
+        | "arb_loss" -> set_bit c0 4 (parse_bool v)
+        | "lsb_first" -> set_bit c0 5 (parse_bool v)
+        | "bit_div" -> setup.phy_cfg1 <- resolve_i v
+        | "idle_timeout" -> setup.phy_cfg2 <- resolve_i v; idle_cycles := true
+        | "idle_timeout_bits" -> idle_bits := Some (resolve_i v)
+        | "inv_tx" -> set_bit c3 0 (parse_bool v)
+        | "inv_rx" -> set_bit c3 1 (parse_bool v)
+        | "diff_tx" -> set_bit c3 2 (parse_bool v)
+        | "j_pol" -> set_bit c3 3 (parse_bool v)
+        | "se0_eof" -> set_bit c3 6 (parse_bool v)
+        | "dpll" -> ignore (parse_bool v)
         | _ -> failf "unknown .phy key: %S" k)
-      | None -> failf "expected k=v in .phy, got %S" tok)
+      | None -> failf "expected k=v in .phy, got %S" tok);
+    (match !idle_bits, !idle_cycles with
+     | Some _, true -> failf "cannot specify both idle_timeout and idle_timeout_bits in .phy"
+     | Some b, false ->
+       let div = if setup.phy_cfg1 = 0 then 1 else setup.phy_cfg1 in
+       setup.phy_cfg2 <- b * div
+     | None, _ -> ());
+    setup.phy_cfg0 <- !c0;
+    setup.phy_cfg3 <- !c3
   | other -> failf "unknown directive: %S" other
 
 let assemble ?(vars = []) (source : string) : asm_result =
@@ -463,22 +530,53 @@ let assemble ?(vars = []) (source : string) : asm_result =
               Isa.Opcode.Out, sd, ((dst land 7) lsl 5) lor cnt_enc
             | "PUSH" | "PULL" as pp ->
               let is_pull = if String.Caseless.equal pp "PULL" then 1 else 0 in
-              let upper = List.map args ~f:String.uppercase in
-              let if_f = if List.mem upper "IFFULL" ~equal:String.equal || List.mem upper "IFEMPTY" ~equal:String.equal then 1 else 0 in
-              let blk = if List.mem upper "BLOCK" ~equal:String.equal || List.mem upper "BLK" ~equal:String.equal then 1 else 0 in
-              let sd = pack_side_delay ~op:Isa.Opcode.Push_pull ~side_bits:setup.side_bits ~side ~delay in
-              Isa.Opcode.Push_pull, sd, (is_pull lsl 7) lor (if_f lsl 6) lor (blk lsl 5)
-            | "MOV" ->
-              let dst, src_tok =
-                match args with
-                | [ d; s ] -> lookup_assoc out_dst_map d "MOV dst", s
-                | _ -> failf "invalid MOV operands"
+              let if_f = ref 0 in
+              let blk = ref 0 in
+              let ctl = ref 0 in
+              let sub = ref 0 in
+              let rec parse_mods = function
+                | [] -> ()
+                | m :: rest -> (
+                  match String.uppercase m with
+                  | "IFFULL" | "IFEMPTY" | "IF" -> if_f := 1; parse_mods rest
+                  | "BLOCK" | "BLK" -> blk := 1; parse_mods rest
+                  | "NOBLOCK" | "NOBLK" -> blk := 0; parse_mods rest
+                  | "CTL" -> (
+                    ctl := 1;
+                    match rest with
+                    | v :: rest2 when String.length v > 0 && Char.is_digit v.[0] ->
+                      sub := resolve_int v land 0xF;
+                      parse_mods rest2
+                    | _ -> parse_mods rest)
+                  | "SUB" -> (
+                    match rest with
+                    | v :: rest2 -> sub := resolve_int v land 0xF; parse_mods rest2
+                    | [] -> failf "SUB requires a value")
+                  | other -> failf "unknown %s modifier: %S" pp other)
               in
-              let mov_op, src_name =
-                if String.is_prefix src_tok ~prefix:"::" then 2, String.drop_prefix src_tok 2
-                else if String.is_prefix src_tok ~prefix:"~" || String.is_prefix src_tok ~prefix:"!" then
-                  1, String.drop_prefix src_tok 1
-                else 0, src_tok
+              parse_mods args;
+              let sd = pack_side_delay ~op:Isa.Opcode.Push_pull ~side_bits:setup.side_bits ~side ~delay in
+              Isa.Opcode.Push_pull, sd, (is_pull lsl 7) lor (!if_f lsl 6) lor (!blk lsl 5) lor (!ctl lsl 4) lor !sub
+            | "MOV" ->
+              let dst, mov_op, src_name =
+                match args with
+                | [ d; s ] ->
+                  let d = lookup_assoc out_dst_map d "MOV dst" in
+                  if String.is_prefix s ~prefix:"::" then d, 2, String.drop_prefix s 2
+                  else if String.is_prefix s ~prefix:"~" || String.is_prefix s ~prefix:"!" then
+                    d, 1, String.drop_prefix s 1
+                  else d, 0, s
+                | [ d; op_tok; s ] ->
+                  let d = lookup_assoc out_dst_map d "MOV dst" in
+                  let mo =
+                    match String.uppercase op_tok with
+                    | "~" | "!" | "INV" -> 1
+                    | "::" | "BITREV" | "REV" -> 2
+                    | "BSWAP" | "SWAP" -> 3
+                    | other -> failf "unknown MOV op: %S" other
+                  in
+                  d, mo, s
+                | _ -> failf "invalid MOV operands"
               in
               let src = lookup_assoc mov_src_map src_name "MOV src" in
               let sd = pack_side_delay ~op:Isa.Opcode.Mov ~side_bits:setup.side_bits ~side ~delay in
@@ -491,6 +589,14 @@ let assemble ?(vars = []) (source : string) : asm_result =
               in
               let sd = pack_side_delay ~op:Isa.Opcode.Set ~side_bits:setup.side_bits ~side ~delay in
               Isa.Opcode.Set, sd, ((dst land 7) lsl 5) lor (val_s land 0x1F)
+            | "IRQ" ->
+              let val_s =
+                match args with
+                | [ v ] -> resolve_int v
+                | _ -> failf "IRQ expects 0 or 1"
+              in
+              let sd = pack_side_delay ~op:Isa.Opcode.Set ~side_bits:setup.side_bits ~side ~delay in
+              Isa.Opcode.Set, sd, (4 lsl 5) lor (val_s land 0x1F)
             | "NOP" ->
               let sd = pack_side_delay ~op:Isa.Opcode.Phy_sys ~side_bits:setup.side_bits ~side ~delay in
               Isa.Opcode.Phy_sys, sd, Isa.Phy_sub.(to_int Nop) lsl 5
@@ -573,6 +679,7 @@ type core_profile =
 type profile =
   { profile_name : string
   ; irq_mask_names : string list
+  ; ts_cfg : int option
   ; pads : pad_cfg list
   ; cores : core_profile list
   }
@@ -621,6 +728,7 @@ let load_profile (path : string) : profile =
   in
   let name = ref "" in
   let irq_mask = ref [] in
+  let ts_kv : (string * string) list ref = ref [] in
   let pads = ref [] in
   let cores = ref [] in
   let section = ref "" in
@@ -630,6 +738,17 @@ let load_profile (path : string) : profile =
   let cur_vars : (string * string) list ref = ref [] in
   let sub_section = ref "" in
 
+  let parse_inline_map vs =
+    let vs = String.strip vs in
+    if String.is_prefix vs ~prefix:"{" && String.is_suffix vs ~suffix:"}" then
+      String.sub vs ~pos:1 ~len:(String.length vs - 2)
+      |> String.split ~on:','
+      |> List.filter_map ~f:(fun item ->
+        match String.lsplit2 (String.strip item) ~on:':' with
+        | Some (k, val_) -> Some (String.strip k, String.strip val_)
+        | None -> None)
+    else []
+  in
   let flush_pad () =
     match !cur_pad with
     | None -> ()
@@ -671,7 +790,13 @@ let load_profile (path : string) : profile =
       flush_core ();
       match String.lsplit2 t ~on:':' with
       | Some ("name", v) -> name := String.strip v; section := ""
-      | Some ("irq_mask", _) -> section := "irq_mask"
+      | Some ("irq_mask", v) ->
+        let vs = String.strip v in
+        if not (String.is_empty vs) then irq_mask := vs :: !irq_mask;
+        section := "irq_mask"
+      | Some ("timestamp", v) ->
+        ts_kv := parse_inline_map v @ !ts_kv;
+        section := "timestamp"
       | Some ("pads", _) -> section := "pads"
       | Some ("cores", _) -> section := "cores"
       | _ -> section := "")
@@ -680,11 +805,15 @@ let load_profile (path : string) : profile =
       | "irq_mask" ->
         if String.is_prefix t ~prefix:"-" then
           irq_mask := String.strip (String.drop_prefix t 1) :: !irq_mask
+      | "timestamp" -> (
+        match String.lsplit2 t ~on:':' with
+        | Some (k, v) -> ts_kv := (String.strip k, String.strip v) :: !ts_kv
+        | None -> ())
       | "pads" ->
         if ind = 2 then (
           flush_pad ();
           match String.lsplit2 t ~on:':' with
-          | Some (pn, _) -> cur_pad := Some (String.strip pn, [])
+          | Some (pn, v) -> cur_pad := Some (String.strip pn, parse_inline_map v)
           | None -> ())
         else (
           match !cur_pad, String.lsplit2 t ~on:':' with
@@ -700,8 +829,12 @@ let load_profile (path : string) : profile =
           | None -> ())
         else if ind = 4 then (
           match String.lsplit2 t ~on:':' with
-          | Some ("pins", _) -> sub_section := "pins"
-          | Some ("vars", _) -> sub_section := "vars"
+          | Some ("pins", v) ->
+            sub_section := "pins";
+            cur_pins := parse_inline_map v @ !cur_pins
+          | Some ("vars", v) ->
+            sub_section := "vars";
+            cur_vars := parse_inline_map v @ !cur_vars
           | Some (k, v) ->
             sub_section := "";
             cur_core := (String.strip k, String.strip v) :: !cur_core
@@ -716,8 +849,24 @@ let load_profile (path : string) : profile =
       | _ -> ());
   flush_pad ();
   flush_core ();
+  let ts_cfg =
+    if List.is_empty !ts_kv then None
+    else
+      let get k = List.Assoc.find !ts_kv ~equal:String.equal k in
+      let en = get "enabled" |> Option.value_map ~default:0 ~f:parse_bool in
+      let presc_code =
+        match get "prescaler" |> Option.map ~f:parse_int with
+        | None | Some 1 -> 0
+        | Some 6 -> 1
+        | Some 60 -> 2
+        | Some 600 -> 3
+        | Some p -> failf "invalid timestamp prescaler: %d (expected 1, 6, 60, or 600)" p
+      in
+      Some ((en land 1) lor ((presc_code land 0x3) lsl 1))
+  in
   { profile_name = !name
   ; irq_mask_names = List.rev !irq_mask
+  ; ts_cfg
   ; pads = List.rev !pads
   ; cores = List.rev !cores
   }
@@ -726,10 +875,13 @@ let build_bundle (profile_path : string) : bundle =
   let prof = load_profile profile_path in
   let dir = dirname profile_path in
   let irq_mask =
-    List.fold prof.cores ~init:0 ~f:(fun acc c ->
-      if List.mem prof.irq_mask_names c.core_name ~equal:String.equal then
-        acc lor (1 lsl c.core_id)
-      else acc)
+    if List.mem prof.irq_mask_names "all" ~equal:String.Caseless.equal then
+      List.fold prof.cores ~init:0 ~f:(fun acc c -> acc lor (1 lsl c.core_id))
+    else
+      List.fold prof.cores ~init:0 ~f:(fun acc c ->
+        if List.mem prof.irq_mask_names c.core_name ~equal:String.equal then
+          acc lor (1 lsl c.core_id)
+        else acc)
   in
   let pad_csrs =
     List.map prof.pads ~f:(fun p ->
@@ -740,7 +892,13 @@ let build_bundle (profile_path : string) : bundle =
       let byte = (sig_idx land 0x1F) lor ((drv land 0x3) lsl 5) lor (inv lsl 7) in
       Isa.Csr_global.pad_cfg_base + idx, byte)
   in
-  let global_csrs = (Isa.Csr_global.irq_mask, irq_mask) :: pad_csrs in
+  let global_csrs =
+    (Isa.Csr_global.irq_mask, irq_mask)
+    :: (match prof.ts_cfg with
+        | Some v -> [ Isa.Csr_global.ts_cfg, v ]
+        | None -> [])
+    @ pad_csrs
+  in
   let cores =
     List.map prof.cores ~f:(fun c ->
       let src_path = join_path dir c.program_path in
@@ -782,5 +940,9 @@ let bundle_to_json (b : bundle) : string =
         c.core_id c.core_name c.side_bits (pairs_json c.csrs) ws)
     |> String.concat ~sep:",\n"
   in
-  Printf.sprintf "{\n  \"name\": %S,\n  \"global_csrs\": {%s},\n  \"cores\": [\n%s\n  ]\n}\n"
-    b.name (pairs_json b.global_csrs) cores_json
+  let start_mask =
+    List.fold b.cores ~init:0 ~f:(fun acc c -> acc lor (1 lsl c.core_id))
+  in
+  Printf.sprintf
+    "{\n  \"name\": %S,\n  \"start_mask\": %d,\n  \"global_csrs\": {%s},\n  \"cores\": [\n%s\n  ]\n}\n"
+    b.name start_mask (pairs_json b.global_csrs) cores_json

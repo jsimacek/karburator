@@ -74,13 +74,13 @@ module Config = struct
 
   let decode (i : _ I.t) : t =
     let mode = select i.phy_cfg0 1 0 in
-    let is_manch = mode ==:. Isa.Phy_mode.(to_int Eth_10base_t) in
-    let is_nrzi = mode ==:. Isa.Phy_mode.(to_int Usb) in
-    let is_can = mode ==:. Isa.Phy_mode.(to_int Can) in
+    let is_manch = mode ==:. Isa.Phy_mode.(to_int Manch) in
+    let is_nrzi = mode ==:. Isa.Phy_mode.(to_int Nrzi_space) in
+    let is_nrz_stuff = mode ==:. Isa.Phy_mode.(to_int Nrz_stuff) in
     let stuff_cfg = select i.phy_cfg0 7 6 in
     let auto = stuff_cfg ==:. Isa.Stuff_cfg.(to_int Auto) in
     let stuff_ones = (stuff_cfg ==:. Isa.Stuff_cfg.(to_int Ones_x6)) |: (auto &: is_nrzi) in
-    let stuff_same = (stuff_cfg ==:. Isa.Stuff_cfg.(to_int Same_x5)) |: (auto &: is_can) in
+    let stuff_same = (stuff_cfg ==:. Isa.Stuff_cfg.(to_int Same_x5)) |: (auto &: is_nrz_stuff) in
     let crc_poly_ext = select i.phy_cfg3 5 4 in
     let use_crc32 = crc_poly_ext <>:. Isa.Crc_poly_ext.(to_int Legacy_15_16) in
     let crc_type = bit i.phy_cfg0 3 in

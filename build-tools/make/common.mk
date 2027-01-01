@@ -3,6 +3,7 @@
 # Every bind-mount dir is created on the host before `docker run` so Docker
 # never creates root-owned directories.
 .SHELLFLAGS := -eu -c
+.DELETE_ON_ERROR:
 
 PDK            ?= ihp-sg13cmos5l
 PDK_ROOT       ?= $(ROOT_DIR)/silicon/build/pdk
@@ -16,9 +17,11 @@ UID_GID        := $(HOST_UID):$(HOST_GID)
 
 IMG_HARDCAML   ?= karburator-hardcaml:local
 IMG_EDA        ?= karburator-eda:local
+IMG_COCOTB     ?= karburator-cocotb:local
 
 STAMP_HARDCAML := $(ROOT_DIR)/silicon/build/.img_hardcaml
 STAMP_EDA      := $(ROOT_DIR)/silicon/build/.img_eda
+STAMP_COCOTB   := $(ROOT_DIR)/silicon/build/.img_cocotb
 
 $(STAMP_HARDCAML): $(ROOT_DIR)/build-tools/docker/hardcaml.Dockerfile
 	@mkdir -p $(dir $@)
@@ -28,6 +31,11 @@ $(STAMP_HARDCAML): $(ROOT_DIR)/build-tools/docker/hardcaml.Dockerfile
 $(STAMP_EDA): $(ROOT_DIR)/build-tools/docker/eda.Dockerfile
 	@mkdir -p $(dir $@)
 	docker build -t $(IMG_EDA) -f $< $(ROOT_DIR)
+	@touch $@
+
+$(STAMP_COCOTB): $(ROOT_DIR)/build-tools/docker/cocotb.Dockerfile
+	@mkdir -p $(dir $@)
+	docker build -t $(IMG_COCOTB) -f $< $(ROOT_DIR)
 	@touch $@
 
 DOCKER_HARDCAML = mkdir -p $(DUNE_CACHE) && docker run --rm --user $(UID_GID) \
@@ -60,3 +68,9 @@ DOCKER_PRECHECK = mkdir -p $(PDK_ROOT) $(PRECHECK_OUT)/reports && docker run --r
 	-v $(PRECHECK_OUT)/reports:/tt/precheck/reports \
 	-w /tt/precheck \
 	$(IMG_EDA) python3 precheck.py
+
+DOCKER_COCOTB = docker run --rm --user $(UID_GID) \
+	-e HOME=/tmp \
+	-v $(ROOT_DIR):/workspace \
+	-w $(DOCKER_WORKDIR) \
+	$(IMG_COCOTB)

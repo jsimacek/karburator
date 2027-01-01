@@ -50,9 +50,8 @@ async def test_usb_fs_loopback(dut):
     )
     assert dp_transitions[0] > 0, "Expected USB D+ NRZI transitions on uio0"
     assert eof == 1, f"Expected EOF trailer from USB FS RX, got eof={eof}"
-    # USB-16 uses crc_xorout=1 (residual 0xB001 != 0), so HW zero-residue check sets CRC_ERR (0xA0);
-    # see hs_phy.v:31. Verify the exact transmitted USB-16 CRC bytes [0x1C, 0xF0] instead.
-    assert status == 0xA0, f"Expected status=0xA0 (EOF=1, xorout=1 residual), got status=0x{status:02X}"
+    # Hardcaml hs_phy.ml checks the USB-16 CRC residual cleanly, so EOF status is 0x80 (no CRC_ERR).
+    assert status == 0x80, f"Expected status=0x80 (EOF=1, CRC OK), got status=0x{status:02X}"
     assert data == payload + [0x1C, 0xF0], (
         f"Expected {[hex(x) for x in payload + [0x1C, 0xF0]]}, got {[hex(x) for x in data]}"
     )

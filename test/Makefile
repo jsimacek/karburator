@@ -10,11 +10,8 @@ PROJECT_SOURCES = project.v qspi_slave_async.v qspi_cdc_fifo.v core_pair.v circ_
 
 ifneq ($(GATES),yes)
 
-# RTL simulation:
-SIM_BUILD				= sim_build/rtl
-VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
-VERILOG_SOURCES += $(PWD)/rm_ihpsg13_1p_64x16_c2_sim.v
-VERILOG_SOURCES += $(PWD)/sg13cmos5l_latch_sim.v
+# RTL simulation (sources come from silicon/sim/sim.mk below):
+SIM_BUILD = sim_build/rtl
 
 else
 
@@ -48,8 +45,9 @@ endif
 # Allow sharing configuration between design and testbench via `include`:
 COMPILE_ARGS 		+= -I$(SRC_DIR)
 
-# Include the testbench sources:
-VERILOG_SOURCES += $(PWD)/tb.v
+# Shared RTL/tb sources from silicon/sim/sim.mk (gates branch appends tb.v too):
+REPO_ROOT := $(abspath $(PWD)/..)
+include $(REPO_ROOT)/silicon/sim/sim.mk
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:

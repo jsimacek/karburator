@@ -26,9 +26,9 @@
 .buffer tx_only           ; allocate full 16x9b buffer for host->core TX data
 
 ; 10BASE-T PHY mode:
-;   mode=10base_t -> Manchester encoding + TP_IDL end-of-frame pulse
-;   lsb_first     -> Ethernet transmits least-significant bit first
-.phy mode=10base_t lsb_first=true bit_div=$bit_div idle_timeout=$idle_timeout diff_tx=$diff_tx
+;   mode=manch -> Manchester encoding + TP_IDL end-of-frame pulse
+;   lsb_first  -> Ethernet transmits least-significant bit first
+.phy mode=manch lsb_first=true bit_div=$bit_div idle_timeout=$idle_timeout diff_tx=$diff_tx
 
 ; --- Main loop --------------------------------------------------------------
 loop:

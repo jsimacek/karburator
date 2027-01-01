@@ -44,7 +44,7 @@ cores:
     pins: { rx: uio3 }
     buffer: split        # override usb_fs.asm default (tx_only -> split)
     vars:
-      idle_timeout: 4    # override .param idle_timeout (8 -> 4 bit-times)
+      idle_timeout_bits: 4    # override .param idle_timeout_bits (8 -> 4 bit-times)
   - id: 5
     name: can_tx
     program: ./can/can_tx.asm

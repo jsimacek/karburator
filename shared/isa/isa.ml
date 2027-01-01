@@ -108,23 +108,23 @@ end
 
 module Phy_mode = struct
   type t =
-    | Bypass
-    | Eth_10base_t
-    | Usb
-    | Can
+    | Nrz
+    | Manch
+    | Nrzi_space
+    | Nrz_stuff
   [@@deriving sexp_of, compare, equal, enumerate]
 
   let to_int = function
-    | Bypass -> 0
-    | Eth_10base_t -> 1
-    | Usb -> 2
-    | Can -> 3
+    | Nrz -> 0
+    | Manch -> 1
+    | Nrzi_space -> 2
+    | Nrz_stuff -> 3
 
   let of_int = function
-    | 0 -> Bypass
-    | 1 -> Eth_10base_t
-    | 2 -> Usb
-    | 3 -> Can
+    | 0 -> Nrz
+    | 1 -> Manch
+    | 2 -> Nrzi_space
+    | 3 -> Nrz_stuff
     | n -> invalid_arg (Printf.sprintf "Isa.Phy_mode.of_int: invalid mode %d" n)
 end
 

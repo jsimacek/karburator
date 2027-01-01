@@ -12,12 +12,12 @@
 ;
 ; Overridable parameters (set via `vars:` in the profile YAML):
 ;   bit_div      - clk cycles per USB bit (5 = 12 Mbps FS @ 60 MHz, 40 = LS)
-;   idle_timeout - clk cycles of idle before fallback EOF (38 ≈ 7.6 bit times)
+;   idle_timeout_bits - bit-times of idle before fallback EOF (8 -> 40 clk @ bit_div=5)
 ;   se0_eof      - true to terminate RX on real SE0 (D+=0 & D-=0 on rx/aux)
 ; ============================================================================
 
 .param bit_div = 5
-.param idle_timeout = 8
+.param idle_timeout_bits = 8
 .param se0_eof = false
 
 ; --- Core setup pragmas (self-contained defaults; profile may override) -----
@@ -30,7 +30,7 @@
 ;   mode=usb      -> NRZI decode + bit-unstuffing + edge-timeout / SE0 EOP
 ;   crc=crc16     -> verify USB CRC-16 (SW compares raw CRC0..3 against 0xB001)
 ;   lsb_first     -> USB receives least-significant bit first
-.phy mode=nrzi_space stuff=ones crc=crc16 lsb_first=true bit_div=$bit_div idle_timeout=$idle_timeout se0_eof=$se0_eof dpll=true
+.phy mode=nrzi_space stuff=ones crc=crc16 lsb_first=true bit_div=$bit_div idle_timeout_bits=$idle_timeout_bits se0_eof=$se0_eof dpll=true
 
 ; --- Main loop --------------------------------------------------------------
 loop:

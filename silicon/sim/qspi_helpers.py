@@ -3,13 +3,13 @@
 #
 # Shared QSPI + profile-loading helpers for Karburator cocotb tests.
 
+import json
+import os
 from pathlib import Path
 
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles
-
-from tools.profile import load_profile
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -155,13 +155,25 @@ async def reset_dut(dut):
 
 
 async def load_and_start_profile(dut, profile_name):
-    bundle = load_profile(REPO_ROOT / "examples" / "profiles" / profile_name)
-    for addr_hex, val in bundle["global_csr"].items():
-        await csr_wr(dut, 0, 0, int(addr_hex, 16), val)
-    for core in bundle["cores"]:
+    bundle_env = os.environ.get("KARBURATOR_BUNDLE")
+    if not bundle_env:
+        raise RuntimeError(
+            f"KARBURATOR_BUNDLE is not set; run via `make -C apps/<app> test` (profile={profile_name})"
+        )
+    raw = json.loads(Path(bundle_env).read_text())
+    to_int = lambda v: int(v, 0) if isinstance(v, str) else int(v)
+    global_csrs = {k: to_int(v) for k, v in raw["global_csrs"].items()}
+    for addr_hex, val in global_csrs.items():
+        await csr_wr(dut, 0, 0, to_int(addr_hex), val)
+    cores = []
+    for core in raw["cores"]:
         cid = core["id"]
-        for addr_hex, val in core["csr"].items():
-            await csr_wr(dut, 1, cid, int(addr_hex, 16), val)
-        await imem_wr(dut, cid, core["words"])
+        csrs = {k: to_int(v) for k, v in core["csrs"].items()}
+        words = [to_int(w) for w in core["words"]]
+        for addr_hex, val in csrs.items():
+            await csr_wr(dut, 1, cid, to_int(addr_hex), val)
+        await imem_wr(dut, cid, words)
+        cores.append({**core, "csr": csrs, "words": words})
+    bundle = {**raw, "global_csr": global_csrs, "cores": cores}
     await ctrl_cmd(dut, 0b00, bundle["start_mask"])
     return bundle

@@ -69,10 +69,10 @@ SIG_OFFSETS = {"tx_d": 0, "side0": 1, "side1": 2}
 TS_PRESCALERS = {1: 0, 6: 1, 60: 2, 600: 3}
 TS_MATCH_TOL = 0.01  # 1% max relative error when mapping period_ns / freq_hz to hardware prescaler
 PHY_MODES = {
-    "nrz": 0, "bypass": 0, "can": 0,
-    "manchester": 1, "10base_t": 1,
-    "nrzi_space": 2, "usb": 2,
-    "nrzi_mark": 3,
+    "nrz": 0,
+    "manch": 1,
+    "nrzi_space": 2,
+    "nrz_stuff": 3,
 }
 # 8 fixed hardware CRC presets -> (crc_sel[0..7], reflect, init1, xorout1)
 #   0: CAN-15 (0x4599), 1: USB-16 (0x8005), 2: IEEE-32 (0x04C11DB7), 3: CCITT-16 (0x1021),
