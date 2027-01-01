@@ -1,9 +1,0 @@
-# running in pin_crossbar/src/
-read -formal pin_crossbar.sv
-prep -top pin_crossbar
-flatten; opt -full; setundef -zero
-
-hierarchy -smtcheck
-rename -witness
-write_jny -no-connections ../model/design.json
-write_rtlil ../model/design.il
