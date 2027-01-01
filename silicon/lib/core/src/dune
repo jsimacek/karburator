@@ -1,13 +1,5 @@
 (library
- (name karburator_isa)
- (public_name karburator_hc.isa)
- (modules isa)
- (libraries base)
- (preprocess (pps ppx_jane)))
-
-(library
  (name karburator_core)
  (public_name karburator_hc.core)
- (modules core)
  (libraries base hardcaml karburator_isa karburator_hs_phy)
  (preprocess (pps ppx_hardcaml ppx_jane)))

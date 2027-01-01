@@ -35,7 +35,7 @@ DOCKER_HARDCAML = mkdir -p $(DUNE_CACHE) && docker run --rm --user $(UID_GID) \
 	-e DUNE_BUILD_DIR=/cache/dune \
 	-v $(ROOT_DIR):/workspace \
 	-v $(DUNE_CACHE):/cache/dune \
-	-w /workspace/silicon \
+	-w /workspace \
 	$(IMG_HARDCAML)
 
 DOCKER_EDA = mkdir -p $(PDK_ROOT) && docker run --rm --user $(UID_GID) \
