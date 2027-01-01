@@ -9,6 +9,7 @@ user_config.json
 config_merged.json
 test/sim_build
 __pycache__/
+*.egg-info/
 test/results.xml
 test/gate_level_netlist.v
 /tt

@@ -107,6 +107,43 @@ def color_ramp(t: float) -> str:
     return "#ef4444"
 
 
+def parse_cell_sizes(lef_paths: List[str]) -> Dict[str, Tuple[float, float]]:
+    sizes: Dict[str, Tuple[float, float]] = {}
+    for lp in lef_paths:
+        p = Path(lp)
+        if not p.is_file():
+            continue
+        cur: Optional[str] = None
+        try:
+            with p.open(errors="ignore") as f:
+                for line in f:
+                    if line.startswith("MACRO "):
+                        toks = line.split()
+                        if len(toks) >= 2:
+                            cur = toks[1]
+                    elif cur and line.lstrip().startswith("SIZE "):
+                        m = re.search(r"\bSIZE\s+([\d.]+)\s+BY\s+([\d.]+)", line)
+                        if m:
+                            sizes[cur] = (float(m.group(1)), float(m.group(2)))
+                        cur = None
+        except OSError:
+            continue
+    return sizes
+
+
+def rect_overlap_area(
+    ax0: float, ay0: float, ax1: float, ay1: float,
+    bx0: float, by0: float, bx1: float, by1: float,
+) -> float:
+    ox = min(ax1, bx1) - max(ax0, bx0)
+    if ox <= 0.0:
+        return 0.0
+    oy = min(ay1, by1) - max(ay0, by0)
+    if oy <= 0.0:
+        return 0.0
+    return ox * oy
+
+
 def find_latest_drc(run_dir: Path, override: Optional[str]) -> Optional[Path]:
     if override:
         p = Path(override)
@@ -159,9 +196,9 @@ def main() -> None:
     by_h = die_h / ny
 
     # Find GRT dir
-    grt_dirs = sorted(run_dir.glob("*-openroad-globalrouting"))
+    grt_dirs = sorted(run_dir.glob("*-globalrouting"))
     if not grt_dirs:
-        raise SystemExit(f"No *-openroad-globalrouting directory found in {run_dir}")
+        raise SystemExit(f"No *-globalrouting directory found in {run_dir}")
     grt_dir = grt_dirs[-1]
     guide_path = grt_dir / "after_grt.guide"
     def_path = grt_dir / f"{design}.def"
@@ -186,9 +223,11 @@ def main() -> None:
                         for ix in range(ix0, ix1 + 1):
                             g[iy][ix] += 1.0
 
-    # 2. StdCell density from DEF COMPONENTS
-    cell_grid = [[0.0] * nx for _ in range(ny)]
+    # 2. StdCell area density from DEF COMPONENTS (exact bbox overlap, free of macro area)
+    cell_sizes = parse_cell_sizes(res.get("CELL_LEFS") or [])
+    cell_area_grid = [[0.0] * nx for _ in range(ny)]
     total_cells = 0
+    total_cell_area = 0.0
     if def_path.is_file():
         in_comp = False
         with def_path.open() as f:
@@ -203,19 +242,50 @@ def main() -> None:
                     toks = s.split()
                     if len(toks) < 3 or toks[2] in macro_names:
                         continue
-                    m = re.search(r"PLACED\s+\(\s*(-?\d+)\s+(-?\d+)\s*\)", s)
+                    cell_name = toks[2]
+                    if "fill_" in cell_name or "decap_" in cell_name:
+                        continue
+                    m = re.search(r"PLACED\s+\(\s*(-?\d+)\s+(-?\d+)\s*\)\s+(\S+)", s)
                     if m:
-                        x, y = int(m.group(1)) / 1000.0, int(m.group(2)) / 1000.0
-                        ix = max(0, min(nx - 1, int(x / bx_w)))
-                        iy = max(0, min(ny - 1, int(y / by_h)))
-                        cell_grid[iy][ix] += 1.0
+                        x0, y0 = int(m.group(1)) / 1000.0, int(m.group(2)) / 1000.0
+                        orient = m.group(3)
+                        sz = cell_sizes.get(cell_name)
+                        if sz is not None:
+                            cw, ch = (sz[1], sz[0]) if orient in ("E", "W", "FE", "FW") else sz
+                            x1, y1 = x0 + cw, y0 + ch
+                            ix0 = max(0, min(nx - 1, int(x0 / bx_w)))
+                            ix1 = max(0, min(nx - 1, int(max(x0, x1 - 1e-6) / bx_w)))
+                            iy0 = max(0, min(ny - 1, int(y0 / by_h)))
+                            iy1 = max(0, min(ny - 1, int(max(y0, y1 - 1e-6) / by_h)))
+                            for iy in range(iy0, iy1 + 1):
+                                by0, by1 = iy * by_h, (iy + 1) * by_h
+                                for ix in range(ix0, ix1 + 1):
+                                    bx0, bx1 = ix * bx_w, (ix + 1) * bx_w
+                                    cell_area_grid[iy][ix] += rect_overlap_area(x0, y0, x1, y1, bx0, by0, bx1, by1)
+                            total_cell_area += cw * ch
+                        else:
+                            ix = max(0, min(nx - 1, int(x0 / bx_w)))
+                            iy = max(0, min(ny - 1, int(y0 / by_h)))
+                            cell_area_grid[iy][ix] += 14.3
+                            total_cell_area += 14.3
                         total_cells += 1
 
     global_grt_max = max(1.0, max(max(r) for g in layer_grids.values() for r in g))
     track_cap = args.track_cap if args.track_cap > 0 else global_grt_max
 
-    bin_cell_cap = max(1.0, (bx_w * by_h) / 14.3)
-    cell_pct = [[min(100.0, 100.0 * cell_grid[iy][ix] / bin_cell_cap) for ix in range(nx)] for iy in range(ny)]
+    bin_area = bx_w * by_h
+    cell_pct = [[0.0] * nx for _ in range(ny)]
+    for iy in range(ny):
+        by0, by1 = iy * by_h, (iy + 1) * by_h
+        for ix in range(nx):
+            bx0, bx1 = ix * bx_w, (ix + 1) * bx_w
+            macro_area = sum(
+                rect_overlap_area(bx0, by0, bx1, by1, mx0, my0, mx0 + mw, my0 + mh)
+                for _, mx0, my0, mw, mh in macro_boxes
+            )
+            free_area = bin_area - macro_area
+            if free_area > 0.05 * bin_area:
+                cell_pct[iy][ix] = min(100.0, 100.0 * cell_area_grid[iy][ix] / free_area)
     lyr_pct = {
         lyr: [[min(100.0, 100.0 * g[iy][ix] / track_cap) for ix in range(nx)] for iy in range(ny)]
         for lyr, g in layer_grids.items()

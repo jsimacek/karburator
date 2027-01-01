@@ -1,0 +1,3755 @@
+{
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "OpenROAD.DetailedPlacement": null,
+      "+Odb.ManualGlobalPlacement": "Karburator.PreRouteTcl"
+    }
+  },
+  "DESIGN_NAME": "dual_latch_bank_16x9",
+  "PRE_ROUTE_TCL": "dir::gen_fixed_m3_buses.tcl",
+  "VERILOG_FILES": [
+    "dir::dual_latch_bank_16x9.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 16.67,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": "0 0 185.28 94.50",
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 4,
+  "RIGHT_MARGIN_MULT": 4,
+  "FP_PIN_ORDER_CFG": "dir::pin_order.cfg",
+  "FP_IO_MIN_DISTANCE": 1.5,
+  "FP_IO_VLENGTH": 1.5,
+  "FP_IO_HLENGTH": 1.5,
+  "PL_TARGET_DENSITY_PCT": 80,
+  "GPL_CELL_PADDING": 0,
+  "DPL_CELL_PADDING": 0,
+  "RT_MIN_LAYER": "Metal2",
+  "RT_MAX_LAYER": "Metal3",
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "PDN_MULTILAYER": 0,
+  "PDN_RAIL_LAYER": "Metal1",
+  "PDN_VERTICAL_LAYER": "Metal2",
+  "PDN_VWIDTH": 0.48,
+  "PDN_VSPACING": 0.48,
+  "PDN_VPITCH": 40.32,
+  "PDN_VOFFSET": 8.64,
+  "RUN_LINTER": 1,
+  "LINTER_INCLUDE_PDK_MODELS": 1,
+  "RUN_CTS": 0,
+  "RUN_POST_GPL_DESIGN_REPAIR": false,
+  "RUN_POST_CTS_RESIZER_TIMING": false,
+  "RUN_POST_GRT_DESIGN_REPAIR": false,
+  "RUN_POST_GRT_RESIZER_TIMING": false,
+  "GRT_ALLOW_CONGESTION": 1,
+  "RUN_ANTENNA_REPAIR": false,
+  "GRT_ANTENNA_REPAIR_ITERS": 3,
+  "RUN_KLAYOUT_DRC": 1,
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_MAGIC_DRC": 0,
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "MAGIC_DEF_LABELS": 0,
+  "MAGIC_WRITE_LEF_PINONLY": 1,
+  "MAX_FANOUT_CONSTRAINT": 20,
+  "MANUAL_GLOBAL_PLACEMENTS": {
+    "u_bank_a.gen_grp[0].u_dec0": {
+      "location": [
+        1.92,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].u_icg": {
+      "location": [
+        5.28,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[0].u_lat": {
+      "location": [
+        12.48,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[1].u_lat": {
+      "location": [
+        21.12,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[2].u_lat": {
+      "location": [
+        29.76,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[3].u_lat": {
+      "location": [
+        38.4,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[4].u_lat": {
+      "location": [
+        47.04,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[5].u_lat": {
+      "location": [
+        55.68,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[6].u_lat": {
+      "location": [
+        64.32,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[7].u_lat": {
+      "location": [
+        72.96,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].gen_bit[8].u_lat": {
+      "location": [
+        81.6,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[0].u_tiehi": {
+      "location": [
+        90.72,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].u_dec1": {
+      "location": [
+        1.92,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].u_icg": {
+      "location": [
+        5.28,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[0].u_lat": {
+      "location": [
+        13.44,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[1].u_lat": {
+      "location": [
+        22.08,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[2].u_lat": {
+      "location": [
+        30.72,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[3].u_lat": {
+      "location": [
+        39.36,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[4].u_lat": {
+      "location": [
+        48.0,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[5].u_lat": {
+      "location": [
+        56.64,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[6].u_lat": {
+      "location": [
+        65.28,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[7].u_lat": {
+      "location": [
+        73.92,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].gen_bit[8].u_lat": {
+      "location": [
+        82.56,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[1].u_tiehi": {
+      "location": [
+        90.72,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].u_dec2": {
+      "location": [
+        1.92,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].u_icg": {
+      "location": [
+        5.28,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[0].u_lat": {
+      "location": [
+        14.4,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[1].u_lat": {
+      "location": [
+        23.04,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[2].u_lat": {
+      "location": [
+        31.68,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[3].u_lat": {
+      "location": [
+        40.32,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[4].u_lat": {
+      "location": [
+        48.96,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[5].u_lat": {
+      "location": [
+        57.6,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[6].u_lat": {
+      "location": [
+        66.24,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[7].u_lat": {
+      "location": [
+        74.88,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].gen_bit[8].u_lat": {
+      "location": [
+        83.52,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_word[2].u_tiehi": {
+      "location": [
+        90.72,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].u_dec3": {
+      "location": [
+        1.92,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].u_icg": {
+      "location": [
+        5.28,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[0].u_lat": {
+      "location": [
+        12.96,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[1].u_lat": {
+      "location": [
+        21.6,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[2].u_lat": {
+      "location": [
+        30.24,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[3].u_lat": {
+      "location": [
+        38.88,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[4].u_lat": {
+      "location": [
+        47.52,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[5].u_lat": {
+      "location": [
+        56.16,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[6].u_lat": {
+      "location": [
+        64.8,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[7].u_lat": {
+      "location": [
+        73.44,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].gen_bit[8].u_lat": {
+      "location": [
+        82.08,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_word[3].u_tiehi": {
+      "location": [
+        90.72,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[0].u_mux": {
+      "location": [
+        1.92,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[1].u_mux": {
+      "location": [
+        12.0,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[2].u_mux": {
+      "location": [
+        22.08,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[3].u_mux": {
+      "location": [
+        32.16,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[4].u_mux": {
+      "location": [
+        42.24,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[5].u_mux": {
+      "location": [
+        52.32,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[6].u_mux": {
+      "location": [
+        62.4,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[7].u_mux": {
+      "location": [
+        72.48,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[0].gen_gmux[8].u_mux": {
+      "location": [
+        82.56,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].u_dec0": {
+      "location": [
+        1.92,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].u_icg": {
+      "location": [
+        5.28,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[0].u_lat": {
+      "location": [
+        12.48,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[1].u_lat": {
+      "location": [
+        21.12,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[2].u_lat": {
+      "location": [
+        29.76,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[3].u_lat": {
+      "location": [
+        38.4,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[4].u_lat": {
+      "location": [
+        47.04,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[5].u_lat": {
+      "location": [
+        55.68,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[6].u_lat": {
+      "location": [
+        64.32,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[7].u_lat": {
+      "location": [
+        72.96,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].gen_bit[8].u_lat": {
+      "location": [
+        81.6,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[0].u_tiehi": {
+      "location": [
+        90.72,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].u_dec1": {
+      "location": [
+        1.92,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].u_icg": {
+      "location": [
+        5.28,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[0].u_lat": {
+      "location": [
+        13.44,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[1].u_lat": {
+      "location": [
+        22.08,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[2].u_lat": {
+      "location": [
+        30.72,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[3].u_lat": {
+      "location": [
+        39.36,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[4].u_lat": {
+      "location": [
+        48.0,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[5].u_lat": {
+      "location": [
+        56.64,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[6].u_lat": {
+      "location": [
+        65.28,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[7].u_lat": {
+      "location": [
+        73.92,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].gen_bit[8].u_lat": {
+      "location": [
+        82.56,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[1].u_tiehi": {
+      "location": [
+        90.72,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].u_dec2": {
+      "location": [
+        1.92,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].u_icg": {
+      "location": [
+        5.28,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[0].u_lat": {
+      "location": [
+        14.4,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[1].u_lat": {
+      "location": [
+        23.04,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[2].u_lat": {
+      "location": [
+        31.68,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[3].u_lat": {
+      "location": [
+        40.32,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[4].u_lat": {
+      "location": [
+        48.96,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[5].u_lat": {
+      "location": [
+        57.6,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[6].u_lat": {
+      "location": [
+        66.24,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[7].u_lat": {
+      "location": [
+        74.88,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].gen_bit[8].u_lat": {
+      "location": [
+        83.52,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].gen_word[2].u_tiehi": {
+      "location": [
+        90.72,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[1].u_dec3": {
+      "location": [
+        1.92,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].u_icg": {
+      "location": [
+        5.28,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[0].u_lat": {
+      "location": [
+        12.96,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[1].u_lat": {
+      "location": [
+        21.6,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[2].u_lat": {
+      "location": [
+        30.24,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[3].u_lat": {
+      "location": [
+        38.88,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[4].u_lat": {
+      "location": [
+        47.52,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[5].u_lat": {
+      "location": [
+        56.16,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[6].u_lat": {
+      "location": [
+        64.8,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[7].u_lat": {
+      "location": [
+        73.44,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].gen_bit[8].u_lat": {
+      "location": [
+        82.08,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_word[3].u_tiehi": {
+      "location": [
+        90.72,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[0].u_mux": {
+      "location": [
+        1.92,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[1].u_mux": {
+      "location": [
+        12.0,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[2].u_mux": {
+      "location": [
+        22.08,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[3].u_mux": {
+      "location": [
+        32.16,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[4].u_mux": {
+      "location": [
+        42.24,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[5].u_mux": {
+      "location": [
+        52.32,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[6].u_mux": {
+      "location": [
+        62.4,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[7].u_mux": {
+      "location": [
+        72.48,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[1].gen_gmux[8].u_mux": {
+      "location": [
+        82.56,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].u_dec0": {
+      "location": [
+        1.92,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].u_icg": {
+      "location": [
+        5.28,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[0].u_lat": {
+      "location": [
+        12.48,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[1].u_lat": {
+      "location": [
+        21.12,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[2].u_lat": {
+      "location": [
+        29.76,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[3].u_lat": {
+      "location": [
+        38.4,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[4].u_lat": {
+      "location": [
+        47.04,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[5].u_lat": {
+      "location": [
+        55.68,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[6].u_lat": {
+      "location": [
+        64.32,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[7].u_lat": {
+      "location": [
+        72.96,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].gen_bit[8].u_lat": {
+      "location": [
+        81.6,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[0].u_tiehi": {
+      "location": [
+        90.72,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].u_dec1": {
+      "location": [
+        1.92,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].u_icg": {
+      "location": [
+        5.28,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[0].u_lat": {
+      "location": [
+        13.44,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[1].u_lat": {
+      "location": [
+        22.08,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[2].u_lat": {
+      "location": [
+        30.72,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[3].u_lat": {
+      "location": [
+        39.36,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[4].u_lat": {
+      "location": [
+        48.0,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[5].u_lat": {
+      "location": [
+        56.64,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[6].u_lat": {
+      "location": [
+        65.28,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[7].u_lat": {
+      "location": [
+        73.92,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].gen_bit[8].u_lat": {
+      "location": [
+        82.56,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[1].u_tiehi": {
+      "location": [
+        90.72,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].u_dec2": {
+      "location": [
+        1.92,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].u_icg": {
+      "location": [
+        5.28,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[0].u_lat": {
+      "location": [
+        14.4,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[1].u_lat": {
+      "location": [
+        23.04,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[2].u_lat": {
+      "location": [
+        31.68,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[3].u_lat": {
+      "location": [
+        40.32,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[4].u_lat": {
+      "location": [
+        48.96,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[5].u_lat": {
+      "location": [
+        57.6,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[6].u_lat": {
+      "location": [
+        66.24,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[7].u_lat": {
+      "location": [
+        74.88,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].gen_bit[8].u_lat": {
+      "location": [
+        83.52,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_word[2].u_tiehi": {
+      "location": [
+        90.72,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].u_dec3": {
+      "location": [
+        1.92,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].u_icg": {
+      "location": [
+        5.28,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[0].u_lat": {
+      "location": [
+        12.96,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[1].u_lat": {
+      "location": [
+        21.6,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[2].u_lat": {
+      "location": [
+        30.24,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[3].u_lat": {
+      "location": [
+        38.88,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[4].u_lat": {
+      "location": [
+        47.52,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[5].u_lat": {
+      "location": [
+        56.16,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[6].u_lat": {
+      "location": [
+        64.8,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[7].u_lat": {
+      "location": [
+        73.44,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].gen_bit[8].u_lat": {
+      "location": [
+        82.08,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_word[3].u_tiehi": {
+      "location": [
+        90.72,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[0].u_mux": {
+      "location": [
+        1.92,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[1].u_mux": {
+      "location": [
+        12.0,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[2].u_mux": {
+      "location": [
+        22.08,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[3].u_mux": {
+      "location": [
+        32.16,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[4].u_mux": {
+      "location": [
+        42.24,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[5].u_mux": {
+      "location": [
+        52.32,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[6].u_mux": {
+      "location": [
+        62.4,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[7].u_mux": {
+      "location": [
+        72.48,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[2].gen_gmux[8].u_mux": {
+      "location": [
+        82.56,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].u_dec0": {
+      "location": [
+        1.92,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].u_icg": {
+      "location": [
+        5.28,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[0].u_lat": {
+      "location": [
+        12.48,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[1].u_lat": {
+      "location": [
+        21.12,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[2].u_lat": {
+      "location": [
+        29.76,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[3].u_lat": {
+      "location": [
+        38.4,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[4].u_lat": {
+      "location": [
+        47.04,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[5].u_lat": {
+      "location": [
+        55.68,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[6].u_lat": {
+      "location": [
+        64.32,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[7].u_lat": {
+      "location": [
+        72.96,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].gen_bit[8].u_lat": {
+      "location": [
+        81.6,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[0].u_tiehi": {
+      "location": [
+        90.72,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].u_dec1": {
+      "location": [
+        1.92,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].u_icg": {
+      "location": [
+        5.28,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[0].u_lat": {
+      "location": [
+        13.44,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[1].u_lat": {
+      "location": [
+        22.08,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[2].u_lat": {
+      "location": [
+        30.72,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[3].u_lat": {
+      "location": [
+        39.36,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[4].u_lat": {
+      "location": [
+        48.0,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[5].u_lat": {
+      "location": [
+        56.64,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[6].u_lat": {
+      "location": [
+        65.28,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[7].u_lat": {
+      "location": [
+        73.92,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].gen_bit[8].u_lat": {
+      "location": [
+        82.56,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[1].u_tiehi": {
+      "location": [
+        90.72,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].u_dec2": {
+      "location": [
+        1.92,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].u_icg": {
+      "location": [
+        5.28,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[0].u_lat": {
+      "location": [
+        14.4,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[1].u_lat": {
+      "location": [
+        23.04,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[2].u_lat": {
+      "location": [
+        31.68,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[3].u_lat": {
+      "location": [
+        40.32,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[4].u_lat": {
+      "location": [
+        48.96,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[5].u_lat": {
+      "location": [
+        57.6,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[6].u_lat": {
+      "location": [
+        66.24,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[7].u_lat": {
+      "location": [
+        74.88,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].gen_bit[8].u_lat": {
+      "location": [
+        83.52,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].gen_word[2].u_tiehi": {
+      "location": [
+        90.72,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_grp[3].u_dec3": {
+      "location": [
+        1.92,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].u_icg": {
+      "location": [
+        5.28,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[0].u_lat": {
+      "location": [
+        12.96,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[1].u_lat": {
+      "location": [
+        21.6,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[2].u_lat": {
+      "location": [
+        30.24,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[3].u_lat": {
+      "location": [
+        38.88,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[4].u_lat": {
+      "location": [
+        47.52,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[5].u_lat": {
+      "location": [
+        56.16,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[6].u_lat": {
+      "location": [
+        64.8,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[7].u_lat": {
+      "location": [
+        73.44,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].gen_bit[8].u_lat": {
+      "location": [
+        82.08,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_word[3].u_tiehi": {
+      "location": [
+        90.72,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[0].u_mux": {
+      "location": [
+        1.92,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[1].u_mux": {
+      "location": [
+        12.0,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[2].u_mux": {
+      "location": [
+        22.08,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[3].u_mux": {
+      "location": [
+        32.16,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[4].u_mux": {
+      "location": [
+        42.24,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[5].u_mux": {
+      "location": [
+        52.32,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[6].u_mux": {
+      "location": [
+        62.4,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[7].u_mux": {
+      "location": [
+        72.48,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_grp[3].gen_gmux[8].u_mux": {
+      "location": [
+        82.56,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[0].u_fmux": {
+      "location": [
+        1.92,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[1].u_fmux": {
+      "location": [
+        12.0,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[2].u_fmux": {
+      "location": [
+        22.08,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[3].u_fmux": {
+      "location": [
+        32.16,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[4].u_fmux": {
+      "location": [
+        42.24,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[5].u_fmux": {
+      "location": [
+        52.32,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[6].u_fmux": {
+      "location": [
+        62.4,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[7].u_fmux": {
+      "location": [
+        72.48,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[8].u_fmux": {
+      "location": [
+        82.56,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.u_inv_wa0": {
+      "location": [
+        1.92,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.u_inv_wa1": {
+      "location": [
+        3.36,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.u_inv_wa2": {
+      "location": [
+        4.8,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.u_inv_wa3": {
+      "location": [
+        6.24,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.u_blk_dec0": {
+      "location": [
+        7.68,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.u_blk_dec1": {
+      "location": [
+        11.04,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.u_blk_dec2": {
+      "location": [
+        14.4,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.u_blk_dec3": {
+      "location": [
+        17.76,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[0].u_hold": {
+      "location": [
+        24.0,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[1].u_hold": {
+      "location": [
+        31.68,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[2].u_hold": {
+      "location": [
+        39.36,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[3].u_hold": {
+      "location": [
+        47.04,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[4].u_hold": {
+      "location": [
+        54.72,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[5].u_hold": {
+      "location": [
+        62.4,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[6].u_hold": {
+      "location": [
+        70.08,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[7].u_hold": {
+      "location": [
+        77.76,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.gen_col[8].u_hold": {
+      "location": [
+        85.44,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_a.u_stage_tiehi": {
+      "location": [
+        1.92,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[0].u_stage": {
+      "location": [
+        3.84,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[1].u_stage": {
+      "location": [
+        13.44,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[2].u_stage": {
+      "location": [
+        23.04,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[3].u_stage": {
+      "location": [
+        32.64,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[4].u_stage": {
+      "location": [
+        42.24,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[5].u_stage": {
+      "location": [
+        51.84,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[6].u_stage": {
+      "location": [
+        61.44,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[7].u_stage": {
+      "location": [
+        71.04,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_a.gen_col[8].u_stage": {
+      "location": [
+        80.64,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].u_dec0": {
+      "location": [
+        92.64,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].u_icg": {
+      "location": [
+        96.0,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[0].u_lat": {
+      "location": [
+        103.2,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[1].u_lat": {
+      "location": [
+        111.84,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[2].u_lat": {
+      "location": [
+        120.48,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[3].u_lat": {
+      "location": [
+        129.12,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[4].u_lat": {
+      "location": [
+        137.76,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[5].u_lat": {
+      "location": [
+        146.4,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[6].u_lat": {
+      "location": [
+        155.04,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[7].u_lat": {
+      "location": [
+        163.68,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].gen_bit[8].u_lat": {
+      "location": [
+        172.32,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[0].u_tiehi": {
+      "location": [
+        181.44,
+        3.78
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].u_dec1": {
+      "location": [
+        92.64,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].u_icg": {
+      "location": [
+        96.0,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[0].u_lat": {
+      "location": [
+        104.16,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[1].u_lat": {
+      "location": [
+        112.8,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[2].u_lat": {
+      "location": [
+        121.44,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[3].u_lat": {
+      "location": [
+        130.08,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[4].u_lat": {
+      "location": [
+        138.72,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[5].u_lat": {
+      "location": [
+        147.36,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[6].u_lat": {
+      "location": [
+        156.0,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[7].u_lat": {
+      "location": [
+        164.64,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].gen_bit[8].u_lat": {
+      "location": [
+        173.28,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[1].u_tiehi": {
+      "location": [
+        181.44,
+        7.56
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].u_dec2": {
+      "location": [
+        92.64,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].u_icg": {
+      "location": [
+        96.0,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[0].u_lat": {
+      "location": [
+        105.12,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[1].u_lat": {
+      "location": [
+        113.76,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[2].u_lat": {
+      "location": [
+        122.4,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[3].u_lat": {
+      "location": [
+        131.04,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[4].u_lat": {
+      "location": [
+        139.68,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[5].u_lat": {
+      "location": [
+        148.32,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[6].u_lat": {
+      "location": [
+        156.96,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[7].u_lat": {
+      "location": [
+        165.6,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].gen_bit[8].u_lat": {
+      "location": [
+        174.24,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_word[2].u_tiehi": {
+      "location": [
+        181.44,
+        11.34
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].u_dec3": {
+      "location": [
+        92.64,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].u_icg": {
+      "location": [
+        96.0,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[0].u_lat": {
+      "location": [
+        103.68,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[1].u_lat": {
+      "location": [
+        112.32,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[2].u_lat": {
+      "location": [
+        120.96,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[3].u_lat": {
+      "location": [
+        129.6,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[4].u_lat": {
+      "location": [
+        138.24,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[5].u_lat": {
+      "location": [
+        146.88,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[6].u_lat": {
+      "location": [
+        155.52,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[7].u_lat": {
+      "location": [
+        164.16,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].gen_bit[8].u_lat": {
+      "location": [
+        172.8,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_word[3].u_tiehi": {
+      "location": [
+        181.44,
+        15.12
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[0].u_mux": {
+      "location": [
+        92.64,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[1].u_mux": {
+      "location": [
+        102.72,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[2].u_mux": {
+      "location": [
+        112.8,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[3].u_mux": {
+      "location": [
+        122.88,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[4].u_mux": {
+      "location": [
+        132.96,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[5].u_mux": {
+      "location": [
+        143.04,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[6].u_mux": {
+      "location": [
+        153.12,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[7].u_mux": {
+      "location": [
+        163.2,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[0].gen_gmux[8].u_mux": {
+      "location": [
+        173.28,
+        18.9
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].u_dec0": {
+      "location": [
+        92.64,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].u_icg": {
+      "location": [
+        96.0,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[0].u_lat": {
+      "location": [
+        103.2,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[1].u_lat": {
+      "location": [
+        111.84,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[2].u_lat": {
+      "location": [
+        120.48,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[3].u_lat": {
+      "location": [
+        129.12,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[4].u_lat": {
+      "location": [
+        137.76,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[5].u_lat": {
+      "location": [
+        146.4,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[6].u_lat": {
+      "location": [
+        155.04,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[7].u_lat": {
+      "location": [
+        163.68,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].gen_bit[8].u_lat": {
+      "location": [
+        172.32,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[0].u_tiehi": {
+      "location": [
+        181.44,
+        26.46
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].u_dec1": {
+      "location": [
+        92.64,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].u_icg": {
+      "location": [
+        96.0,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[0].u_lat": {
+      "location": [
+        104.16,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[1].u_lat": {
+      "location": [
+        112.8,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[2].u_lat": {
+      "location": [
+        121.44,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[3].u_lat": {
+      "location": [
+        130.08,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[4].u_lat": {
+      "location": [
+        138.72,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[5].u_lat": {
+      "location": [
+        147.36,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[6].u_lat": {
+      "location": [
+        156.0,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[7].u_lat": {
+      "location": [
+        164.64,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].gen_bit[8].u_lat": {
+      "location": [
+        173.28,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[1].u_tiehi": {
+      "location": [
+        181.44,
+        30.24
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].u_dec2": {
+      "location": [
+        92.64,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].u_icg": {
+      "location": [
+        96.0,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[0].u_lat": {
+      "location": [
+        105.12,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[1].u_lat": {
+      "location": [
+        113.76,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[2].u_lat": {
+      "location": [
+        122.4,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[3].u_lat": {
+      "location": [
+        131.04,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[4].u_lat": {
+      "location": [
+        139.68,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[5].u_lat": {
+      "location": [
+        148.32,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[6].u_lat": {
+      "location": [
+        156.96,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[7].u_lat": {
+      "location": [
+        165.6,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].gen_bit[8].u_lat": {
+      "location": [
+        174.24,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].gen_word[2].u_tiehi": {
+      "location": [
+        181.44,
+        34.02
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[1].u_dec3": {
+      "location": [
+        92.64,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].u_icg": {
+      "location": [
+        96.0,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[0].u_lat": {
+      "location": [
+        103.68,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[1].u_lat": {
+      "location": [
+        112.32,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[2].u_lat": {
+      "location": [
+        120.96,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[3].u_lat": {
+      "location": [
+        129.6,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[4].u_lat": {
+      "location": [
+        138.24,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[5].u_lat": {
+      "location": [
+        146.88,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[6].u_lat": {
+      "location": [
+        155.52,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[7].u_lat": {
+      "location": [
+        164.16,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].gen_bit[8].u_lat": {
+      "location": [
+        172.8,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_word[3].u_tiehi": {
+      "location": [
+        181.44,
+        37.8
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[0].u_mux": {
+      "location": [
+        92.64,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[1].u_mux": {
+      "location": [
+        102.72,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[2].u_mux": {
+      "location": [
+        112.8,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[3].u_mux": {
+      "location": [
+        122.88,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[4].u_mux": {
+      "location": [
+        132.96,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[5].u_mux": {
+      "location": [
+        143.04,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[6].u_mux": {
+      "location": [
+        153.12,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[7].u_mux": {
+      "location": [
+        163.2,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[1].gen_gmux[8].u_mux": {
+      "location": [
+        173.28,
+        22.68
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].u_dec0": {
+      "location": [
+        92.64,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].u_icg": {
+      "location": [
+        96.0,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[0].u_lat": {
+      "location": [
+        103.2,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[1].u_lat": {
+      "location": [
+        111.84,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[2].u_lat": {
+      "location": [
+        120.48,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[3].u_lat": {
+      "location": [
+        129.12,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[4].u_lat": {
+      "location": [
+        137.76,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[5].u_lat": {
+      "location": [
+        146.4,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[6].u_lat": {
+      "location": [
+        155.04,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[7].u_lat": {
+      "location": [
+        163.68,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].gen_bit[8].u_lat": {
+      "location": [
+        172.32,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[0].u_tiehi": {
+      "location": [
+        181.44,
+        52.92
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].u_dec1": {
+      "location": [
+        92.64,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].u_icg": {
+      "location": [
+        96.0,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[0].u_lat": {
+      "location": [
+        104.16,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[1].u_lat": {
+      "location": [
+        112.8,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[2].u_lat": {
+      "location": [
+        121.44,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[3].u_lat": {
+      "location": [
+        130.08,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[4].u_lat": {
+      "location": [
+        138.72,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[5].u_lat": {
+      "location": [
+        147.36,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[6].u_lat": {
+      "location": [
+        156.0,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[7].u_lat": {
+      "location": [
+        164.64,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].gen_bit[8].u_lat": {
+      "location": [
+        173.28,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[1].u_tiehi": {
+      "location": [
+        181.44,
+        56.7
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].u_dec2": {
+      "location": [
+        92.64,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].u_icg": {
+      "location": [
+        96.0,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[0].u_lat": {
+      "location": [
+        105.12,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[1].u_lat": {
+      "location": [
+        113.76,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[2].u_lat": {
+      "location": [
+        122.4,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[3].u_lat": {
+      "location": [
+        131.04,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[4].u_lat": {
+      "location": [
+        139.68,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[5].u_lat": {
+      "location": [
+        148.32,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[6].u_lat": {
+      "location": [
+        156.96,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[7].u_lat": {
+      "location": [
+        165.6,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].gen_bit[8].u_lat": {
+      "location": [
+        174.24,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_word[2].u_tiehi": {
+      "location": [
+        181.44,
+        60.48
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].u_dec3": {
+      "location": [
+        92.64,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].u_icg": {
+      "location": [
+        96.0,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[0].u_lat": {
+      "location": [
+        103.68,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[1].u_lat": {
+      "location": [
+        112.32,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[2].u_lat": {
+      "location": [
+        120.96,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[3].u_lat": {
+      "location": [
+        129.6,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[4].u_lat": {
+      "location": [
+        138.24,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[5].u_lat": {
+      "location": [
+        146.88,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[6].u_lat": {
+      "location": [
+        155.52,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[7].u_lat": {
+      "location": [
+        164.16,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].gen_bit[8].u_lat": {
+      "location": [
+        172.8,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_word[3].u_tiehi": {
+      "location": [
+        181.44,
+        64.26
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[0].u_mux": {
+      "location": [
+        92.64,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[1].u_mux": {
+      "location": [
+        102.72,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[2].u_mux": {
+      "location": [
+        112.8,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[3].u_mux": {
+      "location": [
+        122.88,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[4].u_mux": {
+      "location": [
+        132.96,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[5].u_mux": {
+      "location": [
+        143.04,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[6].u_mux": {
+      "location": [
+        153.12,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[7].u_mux": {
+      "location": [
+        163.2,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[2].gen_gmux[8].u_mux": {
+      "location": [
+        173.28,
+        45.36
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].u_dec0": {
+      "location": [
+        92.64,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].u_icg": {
+      "location": [
+        96.0,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[0].u_lat": {
+      "location": [
+        103.2,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[1].u_lat": {
+      "location": [
+        111.84,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[2].u_lat": {
+      "location": [
+        120.48,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[3].u_lat": {
+      "location": [
+        129.12,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[4].u_lat": {
+      "location": [
+        137.76,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[5].u_lat": {
+      "location": [
+        146.4,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[6].u_lat": {
+      "location": [
+        155.04,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[7].u_lat": {
+      "location": [
+        163.68,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].gen_bit[8].u_lat": {
+      "location": [
+        172.32,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[0].u_tiehi": {
+      "location": [
+        181.44,
+        68.04
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].u_dec1": {
+      "location": [
+        92.64,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].u_icg": {
+      "location": [
+        96.0,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[0].u_lat": {
+      "location": [
+        104.16,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[1].u_lat": {
+      "location": [
+        112.8,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[2].u_lat": {
+      "location": [
+        121.44,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[3].u_lat": {
+      "location": [
+        130.08,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[4].u_lat": {
+      "location": [
+        138.72,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[5].u_lat": {
+      "location": [
+        147.36,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[6].u_lat": {
+      "location": [
+        156.0,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[7].u_lat": {
+      "location": [
+        164.64,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].gen_bit[8].u_lat": {
+      "location": [
+        173.28,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[1].u_tiehi": {
+      "location": [
+        181.44,
+        71.82
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].u_dec2": {
+      "location": [
+        92.64,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].u_icg": {
+      "location": [
+        96.0,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[0].u_lat": {
+      "location": [
+        105.12,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[1].u_lat": {
+      "location": [
+        113.76,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[2].u_lat": {
+      "location": [
+        122.4,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[3].u_lat": {
+      "location": [
+        131.04,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[4].u_lat": {
+      "location": [
+        139.68,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[5].u_lat": {
+      "location": [
+        148.32,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[6].u_lat": {
+      "location": [
+        156.96,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[7].u_lat": {
+      "location": [
+        165.6,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].gen_bit[8].u_lat": {
+      "location": [
+        174.24,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].gen_word[2].u_tiehi": {
+      "location": [
+        181.44,
+        75.6
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_grp[3].u_dec3": {
+      "location": [
+        92.64,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].u_icg": {
+      "location": [
+        96.0,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[0].u_lat": {
+      "location": [
+        103.68,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[1].u_lat": {
+      "location": [
+        112.32,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[2].u_lat": {
+      "location": [
+        120.96,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[3].u_lat": {
+      "location": [
+        129.6,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[4].u_lat": {
+      "location": [
+        138.24,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[5].u_lat": {
+      "location": [
+        146.88,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[6].u_lat": {
+      "location": [
+        155.52,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[7].u_lat": {
+      "location": [
+        164.16,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].gen_bit[8].u_lat": {
+      "location": [
+        172.8,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_word[3].u_tiehi": {
+      "location": [
+        181.44,
+        79.38
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[0].u_mux": {
+      "location": [
+        92.64,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[1].u_mux": {
+      "location": [
+        102.72,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[2].u_mux": {
+      "location": [
+        112.8,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[3].u_mux": {
+      "location": [
+        122.88,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[4].u_mux": {
+      "location": [
+        132.96,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[5].u_mux": {
+      "location": [
+        143.04,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[6].u_mux": {
+      "location": [
+        153.12,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[7].u_mux": {
+      "location": [
+        163.2,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_grp[3].gen_gmux[8].u_mux": {
+      "location": [
+        173.28,
+        49.14
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[0].u_fmux": {
+      "location": [
+        92.64,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[1].u_fmux": {
+      "location": [
+        102.72,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[2].u_fmux": {
+      "location": [
+        112.8,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[3].u_fmux": {
+      "location": [
+        122.88,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[4].u_fmux": {
+      "location": [
+        132.96,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[5].u_fmux": {
+      "location": [
+        143.04,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[6].u_fmux": {
+      "location": [
+        153.12,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[7].u_fmux": {
+      "location": [
+        163.2,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[8].u_fmux": {
+      "location": [
+        173.28,
+        41.58
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.u_inv_wa0": {
+      "location": [
+        92.64,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.u_inv_wa1": {
+      "location": [
+        94.08,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.u_inv_wa2": {
+      "location": [
+        95.52,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.u_inv_wa3": {
+      "location": [
+        96.96,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.u_blk_dec0": {
+      "location": [
+        98.4,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.u_blk_dec1": {
+      "location": [
+        101.76,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.u_blk_dec2": {
+      "location": [
+        105.12,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.u_blk_dec3": {
+      "location": [
+        108.48,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[0].u_hold": {
+      "location": [
+        114.72,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[1].u_hold": {
+      "location": [
+        122.4,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[2].u_hold": {
+      "location": [
+        130.08,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[3].u_hold": {
+      "location": [
+        137.76,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[4].u_hold": {
+      "location": [
+        145.44,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[5].u_hold": {
+      "location": [
+        153.12,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[6].u_hold": {
+      "location": [
+        160.8,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[7].u_hold": {
+      "location": [
+        168.48,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.gen_col[8].u_hold": {
+      "location": [
+        176.16,
+        83.16
+      ],
+      "orientation": "FS"
+    },
+    "u_bank_b.u_stage_tiehi": {
+      "location": [
+        92.64,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[0].u_stage": {
+      "location": [
+        94.56,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[1].u_stage": {
+      "location": [
+        104.16,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[2].u_stage": {
+      "location": [
+        113.76,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[3].u_stage": {
+      "location": [
+        123.36,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[4].u_stage": {
+      "location": [
+        132.96,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[5].u_stage": {
+      "location": [
+        142.56,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[6].u_stage": {
+      "location": [
+        152.16,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[7].u_stage": {
+      "location": [
+        161.76,
+        86.94
+      ],
+      "orientation": "N"
+    },
+    "u_bank_b.gen_col[8].u_stage": {
+      "location": [
+        171.36,
+        86.94
+      ],
+      "orientation": "N"
+    }
+  }
+}
