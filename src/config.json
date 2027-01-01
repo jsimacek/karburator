@@ -1,224 +1,108 @@
 {
-  "PL_TARGET_DENSITY_PCT": 64,
-  "GPL_CELL_PADDING": 2,
-  "DPL_CELL_PADDING": 1,
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 16.67,
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "PNR_SDC_FILE": "dir::../macros/top_macro/top_macro.sdc",
+  "SIGNOFF_SDC_FILE": "dir::../macros/top_macro/top_macro.sdc",
+  "FP_SIZING": "absolute",
+  "RT_MAX_LAYER": "Metal4",
   "GRT_LAYER_ADJUSTMENTS": [
     0,
-    0.20,
-    0.03,
+    0.001,
+    0.01,
     0.01,
     0
   ],
-  "SYNTH_STRATEGY": "AREA 2",
-  "CLOCK_PERIOD": 16.67,
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.0,
-  "PL_RESIZER_SETUP_SLACK_MARGIN": 5.0,
-  "RUN_POST_GRT_DESIGN_REPAIR": true,
-  "RUN_POST_GRT_RESIZER_TIMING": true,
-  "GRT_RESIZER_SETUP_SLACK_MARGIN": 5.8,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.12,
-  "GRT_ANTENNA_REPAIR_ITERS": 5,
-  "GRT_ANTENNA_REPAIR_MARGIN": 15,
-  "MAX_FANOUT_CONSTRAINT": 16,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 25,
-  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 25,
-  "PL_MAX_DISPLACEMENT_X": 1500,
-  "PL_MAX_DISPLACEMENT_Y": 500,
-  "RUN_LINTER": 1,
-  "LINTER_INCLUDE_PDK_MODELS": 1,
-  "CLOCK_PORT": "clk",
+  "GRT_ALLOW_CONGESTION": 1,
   "FP_MACRO_HORIZONTAL_HALO": 0.0,
   "FP_MACRO_VERTICAL_HALO": 0.0,
-  "PDN_CONNECT_MACROS_TO_GRID": false,
-  "PDN_CFG": "dir::pdn_cfg_flat.tcl",
+  "PDN_CONNECT_MACROS_TO_GRID": true,
+  "PDN_CFG": "dir::pdn_cfg_macro.tcl",
+  "PDN_MACRO_CONNECTIONS": [
+    ".*u_pair.* VPWR VGND VPWR VGND"
+  ],
   "PDN_HORIZONTAL_HALO": 0,
   "PDN_VERTICAL_HALO": 0,
-  "PDN_MACRO_CONNECTIONS": [
-    ".*u_sram.* VPWR VGND VDD! VSS!",
-    ".*u_sram.* VPWR VGND VDDARRAY! VSS!",
-    ".*u_bank01.* VPWR VGND VPWR VGND",
-    ".*u_bank23.* VPWR VGND VPWR VGND"
-  ],
+  "PDN_MULTILAYER": 0,
+  "PDN_VPITCH": 44.96,
+  "PDN_VSPACING": 1.8,
+  "PDN_VWIDTH": 1.2,
+  "PDN_VOFFSET": 29.44,
   "MACROS": {
-    "dual_latch_bank_16x9": {
+    "core_pair": {
       "gds": [
-        "dir::../runs/dual_latch_bank_16x9_s36/final/gds/dual_latch_bank_16x9.gds"
+        "dir::../macros/hardened/core_pair/core_pair.gds"
       ],
       "lef": [
-        "dir::../runs/dual_latch_bank_16x9_s36/final/lef/dual_latch_bank_16x9.lef"
+        "dir::../macros/hardened/core_pair/core_pair.lef"
       ],
       "vh": [
-        "dir::dual_latch_bank_16x9_bb.v"
+        "dir::../macros/top_macro/core_pair_bb.v"
       ],
       "lib": {
         "nom_typ_1p20V_25C": [
-          "dir::../runs/dual_latch_bank_16x9_s36/final/lib/nom_typ_1p20V_25C/dual_latch_bank_16x9__nom_typ_1p20V_25C.lib"
+          "dir::../macros/hardened/core_pair/lib/nom_typ_1p20V_25C/core_pair__nom_typ_1p20V_25C.lib"
         ],
         "nom_fast_1p32V_m40C": [
-          "dir::../runs/dual_latch_bank_16x9_s36/final/lib/nom_fast_1p32V_m40C/dual_latch_bank_16x9__nom_fast_1p32V_m40C.lib"
+          "dir::../macros/hardened/core_pair/lib/nom_fast_1p32V_m40C/core_pair__nom_fast_1p32V_m40C.lib"
         ],
         "nom_slow_1p08V_125C": [
-          "dir::../runs/dual_latch_bank_16x9_s36/final/lib/nom_slow_1p08V_125C/dual_latch_bank_16x9__nom_slow_1p08V_125C.lib"
+          "dir::../macros/hardened/core_pair/lib/nom_slow_1p08V_125C/core_pair__nom_slow_1p08V_125C.lib"
         ]
       },
       "instances": {
-        "gen_pair[0].gen_active_pair.u_pair.u_buf_pair.u_bank01": {
+        "gen_pair[0].gen_active_pair.u_pair": {
           "location": [
-            159.84,
-            226.8
+            84.48,
+            7.56
           ],
           "orientation": "N"
         },
-        "gen_pair[0].gen_active_pair.u_pair.u_buf_pair.u_bank23": {
+        "gen_pair[1].gen_active_pair.u_pair": {
           "location": [
-            159.84,
-            340.2
+            491.52,
+            7.56
           ],
           "orientation": "N"
         },
-        "gen_pair[1].gen_active_pair.u_pair.u_buf_pair.u_bank01": {
+        "gen_pair[2].gen_active_pair.u_pair": {
           "location": [
-            569.76,
-            226.8
+            898.56,
+            7.56
           ],
           "orientation": "N"
         },
-        "gen_pair[1].gen_active_pair.u_pair.u_buf_pair.u_bank23": {
+        "gen_pair[3].gen_active_pair.u_pair": {
           "location": [
-            569.76,
-            340.2
+            1305.60,
+            7.56
           ],
           "orientation": "N"
-        },
-        "gen_pair[2].gen_active_pair.u_pair.u_buf_pair.u_bank01": {
-          "location": [
-            979.20,
-            226.8
-          ],
-          "orientation": "N"
-        },
-        "gen_pair[2].gen_active_pair.u_pair.u_buf_pair.u_bank23": {
-          "location": [
-            979.20,
-            340.2
-          ],
-          "orientation": "N"
-        },
-        "gen_pair[3].gen_active_pair.u_pair.u_buf_pair.u_bank01": {
-          "location": [
-            1389.12,
-            226.8
-          ],
-          "orientation": "N"
-        },
-        "gen_pair[3].gen_active_pair.u_pair.u_buf_pair.u_bank23": {
-          "location": [
-            1389.12,
-            340.2
-          ],
-          "orientation": "N"
-        }
-      }
-    },
-    "RM_IHPSG13_1P_64x16_c2": {
-      "gds": [
-        "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_64x16_c2.gds"
-      ],
-      "lef": [
-        "pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_64x16_c2.lef"
-      ],
-      "vh": [
-        "dir::rm_ihpsg13_1p_64x16_c2_bb.v"
-      ],
-      "lib": {
-        "nom_typ_1p20V_25C": [
-          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_64x16_c2_typ_1p20V_25C.lib"
-        ],
-        "nom_fast_1p32V_m40C": [
-          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_64x16_c2_fast_1p32V_m55C.lib"
-        ],
-        "nom_slow_1p08V_125C": [
-          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_64x16_c2_slow_1p08V_125C.lib"
-        ]
-      },
-      "instances": {
-        "gen_pair[0].gen_active_pair.u_pair.gen_sram[0].u_sram": {
-          "location": [
-            107.52,
-            60.48
-          ],
-          "orientation": "N"
-        },
-        "gen_pair[0].gen_active_pair.u_pair.gen_sram[1].u_sram": {
-          "location": [
-            107.52,
-            136.08
-          ],
-          "orientation": "FS"
-        },
-        "gen_pair[1].gen_active_pair.u_pair.gen_sram[0].u_sram": {
-          "location": [
-            534.72,
-            60.48
-          ],
-          "orientation": "N"
-        },
-        "gen_pair[1].gen_active_pair.u_pair.gen_sram[1].u_sram": {
-          "location": [
-            534.72,
-            136.08
-          ],
-          "orientation": "FS"
-        },
-        "gen_pair[2].gen_active_pair.u_pair.gen_sram[0].u_sram": {
-          "location": [
-            961.92,
-            60.48
-          ],
-          "orientation": "N"
-        },
-        "gen_pair[2].gen_active_pair.u_pair.gen_sram[1].u_sram": {
-          "location": [
-            961.92,
-            136.08
-          ],
-          "orientation": "FS"
-        },
-        "gen_pair[3].gen_active_pair.u_pair.gen_sram[0].u_sram": {
-          "location": [
-            1389.12,
-            60.48
-          ],
-          "orientation": "N"
-        },
-        "gen_pair[3].gen_active_pair.u_pair.gen_sram[1].u_sram": {
-          "location": [
-            1389.12,
-            136.08
-          ],
-          "orientation": "FS"
         }
       }
     }
   },
-  "RUN_KLAYOUT_XOR": 0,
-  "RUN_KLAYOUT_DRC": 1,
-  "RUN_MAGIC_DRC": 0,
-  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
+  "PL_TARGET_DENSITY_PCT": 70,
+  "PL_MAX_PHI_COEFFICIENT": 0.98,
+  "GPL_CELL_PADDING": 0,
+  "DPL_CELL_PADDING": 0,
+  "PL_MAX_DISPLACEMENT_X": 1500,
+  "PL_MAX_DISPLACEMENT_Y": 200,
+  "SYNTH_STRATEGY": "AREA 2",
   "TOP_MARGIN_MULT": 1,
   "BOTTOM_MARGIN_MULT": 1,
   "LEFT_MARGIN_MULT": 6,
   "RIGHT_MARGIN_MULT": 6,
-  "FP_SIZING": "absolute",
-  "GRT_ALLOW_CONGESTION": 1,
-  "IO_PIN_H_LENGTH": 2,
-  "IO_PIN_V_LENGTH": 2,
-  "PDN_VPITCH": 44.96,
-  "PDN_VSPACING": 3.52,
-  "PDN_VWIDTH": 2.1,
-  "PDN_VOFFSET": 14.8,
   "RUN_CTS": 1,
-  "PDN_MULTILAYER": 0,
-  "MAGIC_DEF_LABELS": 0,
-  "MAGIC_WRITE_LEF_PINONLY": 1
+  "RUN_LINTER": 0,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "MAX_FANOUT_CONSTRAINT": 16,
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_KLAYOUT_DRC": 1,
+  "RUN_MAGIC_DRC": 0,
+  "RUN_LVS": 1
 }
