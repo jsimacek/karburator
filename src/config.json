@@ -32,23 +32,23 @@
   "MACROS": {
     "core_pair": {
       "gds": [
-        "dir::../macros/hardened/core_pair/core_pair.gds"
+        "dir::../legacy/artifacts/core_pair/core_pair.gds"
       ],
       "lef": [
-        "dir::../macros/hardened/core_pair/core_pair.lef"
+        "dir::../legacy/artifacts/core_pair/core_pair.lef"
       ],
       "vh": [
         "dir::../macros/top_macro/core_pair_bb.v"
       ],
       "lib": {
         "nom_typ_1p20V_25C": [
-          "dir::../macros/hardened/core_pair/lib/nom_typ_1p20V_25C/core_pair__nom_typ_1p20V_25C.lib"
+          "dir::../legacy/artifacts/core_pair/lib/nom_typ_1p20V_25C/core_pair__nom_typ_1p20V_25C.lib"
         ],
         "nom_fast_1p32V_m40C": [
-          "dir::../macros/hardened/core_pair/lib/nom_fast_1p32V_m40C/core_pair__nom_fast_1p32V_m40C.lib"
+          "dir::../legacy/artifacts/core_pair/lib/nom_fast_1p32V_m40C/core_pair__nom_fast_1p32V_m40C.lib"
         ],
         "nom_slow_1p08V_125C": [
-          "dir::../macros/hardened/core_pair/lib/nom_slow_1p08V_125C/core_pair__nom_slow_1p08V_125C.lib"
+          "dir::../legacy/artifacts/core_pair/lib/nom_slow_1p08V_125C/core_pair__nom_slow_1p08V_125C.lib"
         ]
       },
       "instances": {
