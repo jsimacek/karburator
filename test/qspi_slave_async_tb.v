@@ -13,9 +13,9 @@ module qspi_slave_async_tb;
   reg clk = 1'b0;
   always #8.333 clk = ~clk; // 60 MHz
 
-  reg        rst_n = 1'b0;
+  reg        rst_n = 1'b1;
   reg        qspi_sclk = 1'b0;
-  reg        qspi_cs_n = 1'b1;
+  reg        qspi_cs_n = 1'b0;
   reg  [3:0] qspi_din = 4'd0;
   wire [3:0] qspi_dout;
   wire       qspi_rdy;
@@ -103,8 +103,10 @@ module qspi_slave_async_tb;
 
   initial begin
     rx_model[0] = 9'h011; rx_model[1] = 9'h022; rx_model[2] = 9'h033; rx_model[3] = 9'h180;
-    rst_n = 1'b0;
+    #1; rst_n = 1'b0;
+    qspi_cs_n = 1'b0;
     repeat (6) @(posedge clk);
+    qspi_cs_n = 1'b1;
     rst_n = 1'b1;
     repeat (4) @(posedge clk);
 

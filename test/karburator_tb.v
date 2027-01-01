@@ -281,7 +281,7 @@ module karburator_tb;
 
     // 4. Test IMEM_WR while running -> sets ERR_STATUS[0]
     imem_wr_1(3'd0, 6'd0, 16'hFFFF);
-    csr_rd(1'b0, 3'd0, 5'h06, r0);
+    csr_rd(1'b0, 3'd0, 5'h05, r0);
     if (!r0[0]) begin
       $display("FAIL: ERR_STATUS[0] not set on IMEM_WR while running (0x%02x)", r0);
       errors = errors + 1;
@@ -317,7 +317,7 @@ module karburator_tb;
     csr_wr(1'b1, 3'd3, 5'h05, 8'd0);
     csr_wr(1'b1, 3'd3, 5'h14, 8'h21);
     csr_wr(1'b1, 3'd3, 5'h15, 8'd6);
-    csr_wr(1'b1, 3'd3, 5'h16, 8'd18);
+    csr_wr(1'b1, 3'd3, 5'h16, 8'd3);
     csr_wr(1'b1, 3'd3, 5'h17, 8'h00);
     imem_wr_1(3'd3, 6'd0, INST_PHY_RX);
     imem_wr_1(3'd3, 6'd1, INST_WAIT_PHY);
