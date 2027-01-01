@@ -56,3 +56,14 @@ set core_pair_out_pins [get_pins -quiet -regexp {.*u_pair/(out_side[01]|out_oe|o
 if { [llength $core_pair_out_pins] > 0 } {
     set_max_capacitance 0.45 $core_pair_out_pins
 }
+
+# Host readback & status daisy chains (W->E host_addr/host_op/host_core_sel
+# through all 4 core_pairs, E->W host_rdata/sel_tx_full/sel_rx_feof back to u_qspi):
+#   - host_rdata & sel_rx_feof: 2 clk cycles guaranteed by qspi_slave_async wait states
+#   - sel_tx_full: qspi_sel_core is latched at byte_idx==0 and held constant >= 2 clk
+#     cycles before qspi_buf_tx_push (byte_idx>=2) can sample err_status
+set host_return_pins [get_pins -quiet -regexp {.*u_pair/(host_rdata_out\[[0-9]+\]|sel_tx_full_out|sel_rx_feof_out)}]
+if { [llength $host_return_pins] > 0 } {
+    set_multicycle_path 2 -setup -through $host_return_pins
+    set_multicycle_path 1 -hold  -through $host_return_pins
+}

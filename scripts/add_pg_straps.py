@@ -93,7 +93,19 @@ def main():
             if entry.get("expose_bpin"):
                 bterm = block.findBTerm(net_name)
                 if bterm is None:
-                    raise RuntimeError(f"BTerm {net_name} not found for expose_bpin")
+                    net = block.findNet(net_name)
+                    if net is None:
+                        raise RuntimeError(f"Net {net_name} not found for expose_bpin")
+                    bterm = odb.dbBTerm_create(net, net_name)
+                    if bterm is None:
+                        raise RuntimeError(f"Failed to create BTerm {net_name}")
+                    bterm.setSigType(net.getSigType())
+                    bterm.setIoType("INOUT")
+                    bterm.setSpecial()
+                    print(
+                        f"INFO:   created missing {net_name} BTerm "
+                        f"({net.getSigType()}, INOUT, SPECIAL)."
+                    )
                 bpin = odb.dbBPin_create(bterm)
                 odb.dbBox_create(bpin, layer, x0, y0, x1, y1)
                 bpin.setPlacementStatus("FIRM")

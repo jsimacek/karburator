@@ -107,6 +107,45 @@ class AddPgStraps(Odb.OdbpyStep):
         return str(repo_root / "scripts" / "add_pg_straps.py")
 
 
+@dataclass
+class SpacerSides:
+    left: float = 0.0
+    right: float = 0.0
+    top: float = 0.0
+    bottom: float = 0.0
+
+
+@dataclass
+class SpacerZone:
+    macro: Optional[str] = None
+    box: Optional[str] = None
+    extent_um: Optional[SpacerSides] = None
+    macro_halo_um: Optional[SpacerSides] = None
+    width_um: float = 2.88
+    height_um: float = 3.78
+    dx_um: float = 24.0
+    dy_um: float = 18.9
+    stagger: bool = True
+    site_um: Optional[float] = None
+
+
+@dataclass
+class SpacerGrid:
+    zones: Optional[List[SpacerZone]] = None
+    dx_um: Optional[float] = None
+    dy_um: Optional[float] = None
+    width_um: Optional[float] = None
+    height_um: Optional[float] = None
+    stagger: Optional[bool] = None
+    edge_margin_um: Optional[float] = None
+    bottom_margin_um: Optional[float] = None
+    top_margin_um: Optional[float] = None
+    macro_margin_x_um: Optional[float] = None
+    macro_margin_y_um: Optional[float] = None
+    macro_halo_um: Optional[SpacerSides] = None
+    site_um: Optional[float] = None
+
+
 @Step.factory.register()
 class AddPlacementBlockages(Odb.OdbpyStep):
     id = "Karburator.AddPlacementBlockages"
@@ -121,6 +160,12 @@ class AddPlacementBlockages(Odb.OdbpyStep):
             List[Union[str, Dict[str, str]]],
             'List of placement blockage boxes as "x0 y0 x1 y1" strings or {"box": "x0 y0 x1 y1", "reason": "..."} objects in um.',
             default=[],
+        ),
+        Variable(
+            "SPACER_GRID",
+            Optional[SpacerGrid],
+            "Optional generic staggered spacer-grid blockage config (flat global keys and/or self-contained 'zones' list of macro/box entries).",
+            default=None,
         ),
     ]
 
