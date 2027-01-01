@@ -30,10 +30,16 @@ PDK_LIBS_REF = $(PDK_ROOT)/$(PDK)/libs.ref
 VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_io/verilog/$(PDK_CELL_PREFIX)_io.v
 # Newer PDK versions ship the UDP (user-defined primitive) models in a separate file
 VERILOG_SOURCES += $(wildcard $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_udp.v)
-VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_stdcell.v
+# Icarus Verilog leaves `delayed_*` notifier wires at X when `specify` blocks are present.
+STDCELL_SRC := $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_stdcell.v
+STDCELL_IV  := $(PWD)/sim_build/gl/$(PDK_CELL_PREFIX)_stdcell_iv.v
+$(shell python3 $(PWD)/prep_stdcell_iv.py $(STDCELL_SRC) $(STDCELL_IV))
+VERILOG_SOURCES += $(STDCELL_IV)
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
+VERILOG_SOURCES += $(PWD)/../legacy/artifacts/core_pair/core_pair.nl.v
+VERILOG_SOURCES += $(PWD)/../legacy/artifacts/dual_latch_bank_16x9/dual_latch_bank_16x9.nl.v
 VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_sram/verilog/RM_IHPSG13_1P_core_behavioral.v
 VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_sram/verilog/RM_IHPSG13_1P_64x16_c2.v
 
