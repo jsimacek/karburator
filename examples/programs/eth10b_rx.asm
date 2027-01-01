@@ -10,11 +10,11 @@
 ;
 ; Overridable parameters (set via `vars:` in the profile YAML):
 ;   bit_div      - clk cycles per full Manchester bit (6 = 10 Mbps @ 60 MHz)
-;   idle_timeout - clk cycles of idle before TP_IDL/EOF (18 = 3 bit times)
+;   idle_timeout - bit-times of idle before TP_IDL/EOF (3 bit-times)
 ; ============================================================================
 
 .param bit_div = 6
-.param idle_timeout = 18
+.param idle_timeout = 3
 
 ; --- Core setup pragmas (self-contained defaults; profile may override) -----
 .side_bits 0              ; no inline side-set bits (RX-only core)

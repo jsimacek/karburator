@@ -55,11 +55,12 @@ Each core attaches an `hs_phy` block enabled by `EXEC_CFG[7] = 1` and configured
 | :---: | :--- | :---: | :--- |
 | `0x00` | `CHIP_ID` | RO | `0x46` (`'F'`) |
 | `0x01` | `CHIP_REV` | RO | `0x01` |
-| `0x02` | `GLOBAL_CFG` | RW | Global control |
-| `0x03` | `CORE_RUN` | RW | Per-core run enable mask |
-| `0x04` | `IRQ_STATUS` | RO/W1C | Pending IRQs (`irq_status \| core_buf_irq`) |
-| `0x05` | `IRQ_MASK` | RW | Enables driving `uo[4]` (`irq`) |
-| `0x06` | `ERR_STATUS` | RO/W1C | Sticky error flags (e.g. `IMEM_WR` while running) |
+| `0x02` | `CORE_RUN` | RW | Per-core run enable mask |
+| `0x03` | `IRQ_STATUS` | RO/W1C | Pending IRQs (`irq_status \| core_buf_irq`) |
+| `0x04` | `IRQ_MASK` | RW | Enables driving `uo[4]` (`irq`) |
+| `0x05` | `ERR_STATUS` | RO/W1C | Sticky error flags (`IMEM_WR` while running, TX push when full) |
+| `0x06` | `PAD_SYNC_EN_L` | RW | Per-pad 2-FF input sync enable for `uio[7:0]` (default `0xFF`) |
+| `0x07` | `PAD_SYNC_EN_H` | RW | Per-pad 2-FF input sync enable for `ui_in[7:6]` (`[1:0]`, default `0x03`) |
 | `0x08` | `TS_CFG` | RW | `[0] EN`, `[2:1] PRESCALER` (`0`:÷1, `1`:÷6, `2`:÷60, `3`:÷600), `[3] TS_CLR` (W1C, host-only) |
 | `0x0A–0x0B` | `TS_L` / `TS_H` | RO | 16-bit global timestamp (`TS_H` latched on `TS_L` read) |
 | `0x10–0x19` | `PAD_CFG[0..9]` | RW | Output crossbar (`uio[0..7]`, `uo[6..7]`): `[7] INV`, `[6:5] DRIVE_MODE`, `[4:0] PIN_SEL` |
