@@ -26,8 +26,9 @@ SYS_CLK_HZ = 60_000_000
 
 # Global CSR byte offsets (src/project.v)
 GLOBAL_CSR = {
-    "global_cfg": 0x02,
-    "irq_mask": 0x05,
+    "irq_mask": 0x04,
+    "pad_sync_en_l": 0x06,
+    "pad_sync_en_h": 0x07,
     "ts_cfg": 0x08,
     "pad_cfg_base": 0x10,
 }
@@ -46,6 +47,11 @@ CORE_CSR = {
     "phy_cfg1": 0x15,
     "phy_cfg2": 0x16,
     "phy_cfg3": 0x17,
+    "crc0": 0x18,
+    "crc1": 0x19,
+    "crc2": 0x1A,
+    "crc3": 0x1B,
+    "phy_cfg4": 0x1C,
 }
 
 PAD_INDEX = {
@@ -62,7 +68,45 @@ DRIVE_MODES = {"hiz": 0, "push_pull": 1, "open_drain": 2, "core_oe": 3}
 SIG_OFFSETS = {"tx_d": 0, "side0": 1, "side1": 2}
 TS_PRESCALERS = {1: 0, 6: 1, 60: 2, 600: 3}
 TS_MATCH_TOL = 0.01  # 1% max relative error when mapping period_ns / freq_hz to hardware prescaler
-PHY_MODES = {"bypass": 0, "10base_t": 1, "usb": 2, "can": 3}
+PHY_MODES = {
+    "nrz": 0, "bypass": 0, "can": 0,
+    "manchester": 1, "10base_t": 1,
+    "nrzi_space": 2, "usb": 2,
+    "nrzi_mark": 3,
+}
+# 8 fixed hardware CRC presets -> (crc_sel[0..7], reflect, init1, xorout1)
+#   0: CAN-15 (0x4599), 1: USB-16 (0x8005), 2: IEEE-32 (0x04C11DB7), 3: CCITT-16 (0x1021),
+#   4: USB-5 (0x05),    5: CANFD-17 (0x1685B), 6: CANFD-21 (0x102899), 7: SMBus-8 (0x07)
+CRC_PRESETS = {
+    "crc15":        (0, 0, 0, 0),
+    "crc15_can":    (0, 0, 0, 0),
+    15:             (0, 0, 0, 0),
+    "crc16":        (1, 1, 1, 1),
+    "crc16_usb":    (1, 1, 1, 1),
+    "crc16_arc":    (1, 1, 0, 0),
+    "crc16_modbus": (1, 1, 1, 0),
+    16:             (1, 1, 1, 1),
+    "crc32":        (2, 1, 1, 1),
+    "crc32_ieee":   (2, 1, 1, 1),
+    "crc32_mpeg2":  (2, 0, 1, 0),
+    32:             (2, 1, 1, 1),
+    "crc16_ccitt":  (3, 1, 1, 1),
+    "crc16_x25":    (3, 1, 1, 1),
+    "crc16_xmodem": (3, 0, 0, 0),
+    "crc16_kermit": (3, 1, 0, 0),
+    "crc5":         (4, 1, 1, 1),
+    "crc5_usb":     (4, 1, 1, 1),
+    5:              (4, 1, 1, 1),
+    "crc17":        (5, 0, 0, 0),
+    "crc17_canfd":  (5, 0, 0, 0),
+    17:             (5, 0, 0, 0),
+    "crc21":        (6, 0, 0, 0),
+    "crc21_canfd":  (6, 0, 0, 0),
+    21:             (6, 0, 0, 0),
+    "crc8":         (7, 0, 0, 0),
+    "crc8_smbus":   (7, 0, 0, 0),
+    8:              (7, 0, 0, 0),
+}
 STATUS_BITS = {
     "buf_flag": 0,
     "phy_busy": 1,
@@ -369,40 +413,43 @@ def encode_mem_cfg(buf_mode: str, borrow: bool, imem_chain: bool) -> int:
 
 
 def encode_phy_csrs(spec: Dict[str, Any]) -> Dict[int, int]:
-    mode_raw = spec.get("mode", "bypass")
+    mode_raw = spec.get("mode", "nrz")
     mode = PHY_MODES[mode_raw] if isinstance(mode_raw, str) else int(mode_raw)
     crc = spec.get("crc", False)
-    crc_poly_ext = 0
+    crc_en = 0
+    crc_sel = 0
+    crc_reflect = 0
+    crc_init1 = 0
+    crc_xorout1 = 0
+
     if crc is False or crc == "none":
-        crc_en, crc_type = 0, 0
-    elif crc in ("crc16", 16):
-        crc_en, crc_type = 1, 0
-    elif crc in ("crc15", 15):
-        crc_en, crc_type = 1, 1
-    elif crc in ("crc32", "crc32_ieee", 32):
-        crc_en, crc_type, crc_poly_ext = 1, 0, 1
-    elif crc == "crc32c":
-        crc_en, crc_type, crc_poly_ext = 1, 0, 2
-    elif crc == "crc32_mpeg2":
-        crc_en, crc_type, crc_poly_ext = 1, 0, 3
+        crc_en = 0
+    elif crc in CRC_PRESETS:
+        crc_en = 1
+        crc_sel, crc_reflect, crc_init1, crc_xorout1 = CRC_PRESETS[crc]
     else:
         raise ValueError(
-            f"phy.crc must be false, 'crc16', 'crc15', 'crc32', 'crc32c', or 'crc32_mpeg2' (got {crc!r})"
+            f"phy.crc must be false or a preset ({sorted(k for k in CRC_PRESETS if isinstance(k, str))}) "
+            f"(got {crc!r})"
         )
+    if "crc_reflect" in spec:
+        crc_reflect = 1 if spec["crc_reflect"] else 0
+    if "crc_init1" in spec:
+        crc_init1 = 1 if spec["crc_init1"] else 0
+    if "crc_xorout1" in spec:
+        crc_xorout1 = 1 if spec["crc_xorout1"] else 0
 
-    stuff_raw = spec.get("stuff", "auto")
-    stuff_map = {"auto": 0, "off": 1, "none": 1, "ones": 2, "same": 3}
+    stuff_raw = spec.get("stuff", "off")
+    stuff_map = {"off": 0, "none": 0, "ones": 1, "same": 2}
     if stuff_raw not in stuff_map:
         raise ValueError(f"phy.stuff must be one of {sorted(stuff_map)} (got {stuff_raw!r})")
     stuff_cfg = stuff_map[stuff_raw]
 
-    arb_loss = 1 if spec.get("arb_loss", False) else 0
     lsb_first = 1 if spec.get("lsb_first", False) else 0
     cfg0 = (
         (stuff_cfg << 6)
         | (lsb_first << 5)
-        | (arb_loss << 4)
-        | (crc_type << 3)
+        | ((crc_sel & 0x3) << 3)
         | (crc_en << 2)
         | (mode & 0x3)
     )
@@ -414,14 +461,27 @@ def encode_phy_csrs(spec: Dict[str, Any]) -> Dict[int, int]:
     inv_rx = 1 if spec.get("inv_rx", False) else 0
     diff_tx = 1 if spec.get("diff_tx", False) else 0
     j_pol = 1 if spec.get("j_pol", False) else 0
+    arb_loss = 1 if spec.get("arb_loss", False) else 0
     se0_eof = 1 if spec.get("se0_eof", False) else 0
-    cfg3 = (se0_eof << 6) | (crc_poly_ext << 4) | (j_pol << 3) | (diff_tx << 2) | (inv_rx << 1) | inv_tx
+    dpll_en = 1 if spec.get("dpll", False) else 0
+    cfg3 = (
+        (crc_reflect << 7)
+        | (dpll_en << 6)
+        | (se0_eof << 5)
+        | (arb_loss << 4)
+        | (j_pol << 3)
+        | (diff_tx << 2)
+        | (inv_rx << 1)
+        | inv_tx
+    )
+    cfg4 = (((crc_sel >> 2) & 0x1) << 2) | (crc_xorout1 << 1) | crc_init1
 
     return {
         CORE_CSR["phy_cfg0"]: cfg0,
         CORE_CSR["phy_cfg1"]: cfg1,
         CORE_CSR["phy_cfg2"]: cfg2,
         CORE_CSR["phy_cfg3"]: cfg3,
+        CORE_CSR["phy_cfg4"]: cfg4,
     }
 
 
@@ -436,8 +496,6 @@ def load_profile(profile_path: Path) -> Dict[str, Any]:
     }
 
     global_csrs: Dict[int, int] = {}
-    if "global_cfg" in raw:
-        global_csrs[GLOBAL_CSR["global_cfg"]] = _to_int(raw["global_cfg"]) & 0xFF
     if "irq_mask" in raw:
         global_csrs[GLOBAL_CSR["irq_mask"]] = encode_irq_mask(raw["irq_mask"], name_to_id)
     if "timestamp" in raw:

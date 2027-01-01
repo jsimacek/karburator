@@ -116,6 +116,30 @@ PHY_SUB = {
     "NOP": 6,
     "HALT": 7,
 }
+PHY_CRC_ARG = {
+    "BIT0": 0x00,
+    "INIT": 0x01,
+    "BIT1": 0x02,
+    "RX": 0x04,
+    "OSR": 0x08,
+    "BYTE": 0x0C,
+    "CHECK": 0x10,
+    "RD_LO": 0x11,
+    "RD_HI": 0x12,
+}
+PHY_SPECIAL_ARG = {
+    "NLP": 0,
+    "SE0": 1,
+    "IDLE": 2,
+    "USB_K": 3,
+    "USB_J": 4,
+    "CAN_ACK": 5,
+    "UART_BREAK": 6,
+    "ONEWIRE_RST": 7,
+    "USB_EOP": 8,
+}
+REV_PHY_CRC_ARG = {v: k for k, v in PHY_CRC_ARG.items()}
+REV_PHY_SPECIAL_ARG = {v: k for k, v in PHY_SPECIAL_ARG.items()}
 
 # Reverse maps for disassembly
 REV_IN_SRC = {0: "PINS", 1: "X", 2: "Y", 3: "NULL", 4: "AUX", 5: "STATUS", 6: "ISR", 7: "OSR"}
@@ -591,7 +615,13 @@ def assemble(
             sub = PHY_SUB[mnem]
             arg5 = 0
             if len(args) == 1:
-                arg5 = _parse_int(args[0], symbols, lineno)
+                tok = args[0].upper()
+                if mnem == "PHY_CRC" and tok in PHY_CRC_ARG:
+                    arg5 = PHY_CRC_ARG[tok]
+                elif mnem == "PHY_SPECIAL" and tok in PHY_SPECIAL_ARG:
+                    arg5 = PHY_SPECIAL_ARG[tok]
+                else:
+                    arg5 = _parse_int(args[0], symbols, lineno)
                 if not (0 <= arg5 <= 31):
                     raise AsmError(f"Line {lineno}: {mnem} arg {arg5} out of range 0..31")
             elif len(args) > 1:
@@ -701,7 +731,12 @@ def disassemble(word: int, side_bits: int = 0) -> str:
         else:
             sub = REV_PHY_SUB[(oper >> 5) & 7]
             arg5 = oper & 0x1F
-            text = f"{sub} {arg5}" if arg5 else sub
+            if sub == "PHY_CRC" and arg5 in REV_PHY_CRC_ARG:
+                text = f"{sub} {REV_PHY_CRC_ARG[arg5]}"
+            elif sub == "PHY_SPECIAL" and arg5 in REV_PHY_SPECIAL_ARG:
+                text = f"{sub} {REV_PHY_SPECIAL_ARG[arg5]}"
+            else:
+                text = f"{sub} {arg5}" if arg5 else sub
 
     if side_bits > 0 and side != 0:
         text += f" side {side}"

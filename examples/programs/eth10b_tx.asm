@@ -11,12 +11,12 @@
 ;
 ; Overridable parameters (set via `vars:` in the profile YAML):
 ;   bit_div      - clk cycles per Manchester half-bit (3 = 10 Mbps @ 60 MHz)
-;   idle_timeout - clk cycles of idle before TP_IDL/EOF (18 = 3 bit times)
+;   idle_timeout - bit-times of idle before TP_IDL/EOF (3 bit-times)
 ;   diff_tx      - true to drive complementary TX_P/TX_N differential pair
 ; ============================================================================
 
 .param bit_div = 3
-.param idle_timeout = 18
+.param idle_timeout = 3
 .param diff_tx = true
 
 ; --- Core setup pragmas (self-contained defaults; profile may override) -----

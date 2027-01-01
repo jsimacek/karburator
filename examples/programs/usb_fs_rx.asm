@@ -17,7 +17,7 @@
 ; ============================================================================
 
 .param bit_div = 5
-.param idle_timeout = 38
+.param idle_timeout = 8
 .param se0_eof = false
 
 ; --- Core setup pragmas (self-contained defaults; profile may override) -----
@@ -28,9 +28,9 @@
 
 ; USB PHY mode:
 ;   mode=usb      -> NRZI decode + bit-unstuffing + edge-timeout / SE0 EOP
-;   crc=crc16     -> verify USB CRC-16 and set CRC_ERR in trailing STATUS byte
+;   crc=crc16     -> verify USB CRC-16 (SW compares raw CRC0..3 against 0xB001)
 ;   lsb_first     -> USB receives least-significant bit first
-.phy mode=usb crc=crc16 lsb_first=true bit_div=$bit_div idle_timeout=$idle_timeout se0_eof=$se0_eof
+.phy mode=nrzi_space stuff=ones crc=crc16 lsb_first=true bit_div=$bit_div idle_timeout=$idle_timeout se0_eof=$se0_eof dpll=true
 
 ; --- Main loop --------------------------------------------------------------
 loop:

@@ -17,7 +17,7 @@
 ; ============================================================================
 
 .param bit_div = 5
-.param idle_timeout = 38
+.param idle_timeout = 8
 .param diff_tx = true
 
 ; --- Core setup pragmas (self-contained defaults; profile may override) -----
@@ -30,7 +30,7 @@
 ;   mode=usb      -> NRZI line coding + 6-ones bit-stuffing + SE0/J EOP
 ;   crc=crc16     -> append USB CRC-16 automatically on TX EOF
 ;   lsb_first     -> USB transmits least-significant bit first
-.phy mode=usb crc=crc16 lsb_first=true bit_div=$bit_div idle_timeout=$idle_timeout diff_tx=$diff_tx
+.phy mode=nrzi_space stuff=ones crc=crc16 lsb_first=true bit_div=$bit_div idle_timeout=$idle_timeout diff_tx=$diff_tx
 
 ; --- Main loop --------------------------------------------------------------
 loop:
