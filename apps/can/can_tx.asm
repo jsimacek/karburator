@@ -11,25 +11,25 @@
 ;
 ; Overridable parameters (set via `vars:` in the profile YAML):
 ;   bit_div      - clk cycles per CAN bit (60 = 1 Mbps @ 60 MHz, 120 = 500 kbps)
-;   idle_timeout - bit-times of idle before EOF/IFS (7 recessive bits)
+;   idle_timeout_bits - bit-times of idle before EOF/IFS (7 recessive bits)
 ;   arb_loss     - true to abort TX and latch STATUS.ARB_LOST on collision
 ; ============================================================================
 
 .param bit_div = 60
-.param idle_timeout = 7
+.param idle_timeout_bits = 7
 .param arb_loss = true
 
 ; --- Core setup pragmas (self-contained defaults; profile may override) -----
 .side_bits 0              ; no inline side-set bits
 .clk_div 0                ; undivided 60 MHz tick for fast arbitration response
 .exec hs_phy=true         ; enable per-core HS_PHY hardware framer
-.cond status_sel=arb_lost ; `JMP STATUS` branches when STATUS.ARB_LOST is set
+.cond status=arb_lost     ; `JMP STATUS` branches when STATUS.ARB_LOST is set
 .buffer split             ; split buffer: TX frames in, ARB_LOST status events out
 
 ; CAN PHY mode:
-;   mode=can   -> NRZ + 5-same bit-stuffing + optional bus arbitration check
+;   mode=nrz   -> NRZ + 5-same bit-stuffing + optional bus arbitration check
 ;   crc=crc15  -> append CAN CRC-15 automatically on TX EOF
-.phy mode=nrz stuff=same crc=crc15 arb_loss=$arb_loss bit_div=$bit_div idle_timeout=$idle_timeout
+.phy mode=nrz stuff=same crc=crc15 arb_loss=$arb_loss bit_div=$bit_div idle_timeout_bits=$idle_timeout_bits
 
 ; --- Main loop --------------------------------------------------------------
 loop:
