@@ -1,0 +1,1 @@
+(test (name test_buf_pair) (libraries base stdio hardcaml karburator_buf_pair))

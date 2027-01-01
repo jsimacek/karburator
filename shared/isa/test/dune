@@ -1,0 +1,1 @@
+(test (name test_isa) (libraries base stdio hardcaml karburator_isa))

@@ -1,0 +1,1 @@
+(test (name test_qspi) (libraries base stdio hardcaml karburator_isa karburator_qspi))

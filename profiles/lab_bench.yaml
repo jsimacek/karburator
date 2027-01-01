@@ -26,34 +26,34 @@ pads:
 cores:
   - id: 0
     name: eth0_tx
-    program: ../programs/eth10b_tx.asm
+    program: ../examples/eth10b/eth10b_tx.asm
   - id: 1
     name: eth0_rx
-    program: ../programs/eth10b_rx.asm
+    program: ../examples/eth10b/eth10b_rx.asm
     pins: { rx: uio2 }
   - id: 2
     name: eth1_tx
-    program: ../programs/eth10b_tx.asm
+    program: ../examples/eth10b/eth10b_tx.asm
   - id: 3
     name: eth1_rx
-    program: ../programs/eth10b_rx.asm
+    program: ../examples/eth10b/eth10b_rx.asm
     pins: { rx: ui6 }
   - id: 4
     name: usb_fs
-    program: ../programs/usb_fs.asm
+    program: ../examples/usb_fs/usb_fs.asm
     pins: { rx: uio3 }
     buffer: split        # override usb_fs.asm default (tx_only -> split)
     vars:
       idle_timeout: 4    # override .param idle_timeout (8 -> 4 bit-times)
   - id: 5
     name: can_tx
-    program: ../programs/can_tx.asm
+    program: ../examples/can/can_tx.asm
     pins: { rx: uio5 }
   - id: 6
     name: i2c_master
-    program: ../programs/i2c_master.asm
+    program: ../examples/i2c/i2c_master.asm
     pins: { rx: uio6 }
   - id: 7
     name: uart_rx
-    program: ../programs/uart_rx.asm
+    program: ../examples/uart/uart_rx.asm
     pins: { rx: ui7 }

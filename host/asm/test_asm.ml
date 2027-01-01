@@ -12,8 +12,8 @@ let () =
     Stdlib.exit 1
   in
 
-  (* 1. Load & assemble real examples/profiles/uart_115200.yaml *)
-  let prof_path = "/home/jirka/git/karburator/examples/profiles/uart_115200.yaml" in
+  (* 1. Load & assemble real profiles/uart_115200.yaml *)
+  let prof_path = "/workspace/profiles/uart_115200.yaml" in
   let bundle = Asm.build_bundle prof_path in
   if not (String.equal bundle.name "uart_115200") then
     fail (Printf.sprintf "unexpected bundle name %S" bundle.name);

@@ -1,4 +1,16 @@
 (library
  (name karburator_asm)
  (public_name karburator_hc.asm)
+ (modules asm)
  (libraries base stdio karburator_isa))
+
+(executable
+ (name asm_cli)
+ (public_name karburator_hc_asm)
+ (modules asm_cli)
+ (libraries base stdio karburator_asm))
+
+(test
+ (name test_asm)
+ (modules test_asm)
+ (libraries base stdio hardcaml karburator_isa karburator_core karburator_asm))

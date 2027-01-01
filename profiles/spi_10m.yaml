@@ -21,6 +21,6 @@ pads:
 cores:
   - id: 0
     name: spi_master
-    program: ../programs/spi_master.asm
+    program: ../examples/spi/spi_master.asm
     pins:
       rx: ui7            # MISO input

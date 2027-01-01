@@ -20,6 +20,6 @@ pads:
 cores:
   - id: 0
     name: i2c_master
-    program: ../programs/i2c_master.asm
+    program: ../examples/i2c/i2c_master.asm
     pins:
       rx: uio0           # read back physical SDA for target ACK/NACK
