@@ -1,5 +1,0 @@
-(library
- (name karburator_isa)
- (public_name karburator_hc.isa)
- (libraries base)
- (preprocess (pps ppx_jane)))
