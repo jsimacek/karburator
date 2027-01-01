@@ -9,12 +9,7 @@
 
 `default_nettype none
 
-module core_pair #(
-    parameter HAS_HS_PHY   = 1,
-    parameter HAS_TX_ENC   = 1,
-    parameter HAS_RX_DEC   = 1,
-    parameter HAS_CRC15_16 = 1
-) (
+module core_pair (
     input  wire        clk,
 
     // Pin Crossbar outputs (#N / #S)
@@ -23,13 +18,9 @@ module core_pair #(
     output wire [1:0]  out_side1,
     output wire [1:0]  out_oe,
 
-    // #W -> #E Daisy-Chain Feedthrough Bus
+    // #W -> #E Daisy-Chain Feedthrough Bus (compact, N-pair-agnostic)
     input  wire        rst_n_in,
     output wire        rst_n_out,
-    input  wire [7:0]  core_run_in,
-    output wire [7:0]  core_run_out,
-    input  wire [7:0]  flush_mask_in,
-    output wire [7:0]  flush_mask_out,
     input  wire [1:0]  pair_id_in,
     output wire [1:0]  pair_id_out,
     input  wire        ts_tick_in,
@@ -42,84 +33,83 @@ module core_pair #(
     output wire [6:0]  host_addr_out,
     input  wire [8:0]  host_wdata_in,
     output wire [8:0]  host_wdata_out,
-    input  wire [1:0]  qspi_pair_in,
-    output wire [1:0]  qspi_pair_out,
-    input  wire        qspi_c1_in,
-    output wire        qspi_c1_out,
-    input  wire        qspi_buf_tx_push_in,
-    output wire        qspi_buf_tx_push_out,
-    input  wire        qspi_buf_rx_pop_in,
-    output wire        qspi_buf_rx_pop_out,
-    input  wire        qspi_rd_flen_in,
-    output wire        qspi_rd_flen_out,
-    input  wire        imem_lo_wr_en_in,
-    output wire        imem_lo_wr_en_out,
-    input  wire        imem_wr_en_in,
-    output wire        imem_wr_en_out,
-    input  wire [1:0]  imem_pair_in,
-    output wire [1:0]  imem_pair_out,
-    input  wire        imem_wr_c1_in,
-    output wire        imem_wr_c1_out,
-    input  wire        csr_wr_en_in,
-    output wire        csr_wr_en_out,
-    input  wire        csr_rd_en_in,
-    output wire        csr_rd_en_out,
-    input  wire [1:0]  csr_pair_in,
-    output wire [1:0]  csr_pair_out,
-    input  wire        csr_c1_in,
-    output wire        csr_c1_out,
+    input  wire [2:0]  host_core_sel_in, // {pair[1:0], c1}
+    output wire [2:0]  host_core_sel_out,
+    input  wire [3:0]  host_op_in,       // OP_* encoded host strobe / broadcast
+    output wire [3:0]  host_op_out,
 
     // #E -> #W Return Chain
     input  wire [8:0]  host_rdata_in,
     output wire [8:0]  host_rdata_out,
-    input  wire [7:0]  core_irq_set_in,
-    output wire [7:0]  core_irq_set_out,
-    input  wire [7:0]  buf_irq_in,
-    output wire [7:0]  buf_irq_out,
+    input  wire        irq_in,
+    output wire        irq_out,
     input  wire        sel_tx_full_in,
     output wire        sel_tx_full_out,
     input  wire        sel_rx_feof_in,
     output wire        sel_rx_feof_out
 );
 
-  // Pass-through & shift feedthroughs (#W -> #E)
-  assign rst_n_out            = rst_n_in;
-  assign core_run_out         = {2'b00, core_run_in[7:2]};
-  assign flush_mask_out       = {2'b00, flush_mask_in[7:2]};
-  assign pair_id_out          = pair_id_in + 2'd1;
-  assign ts_tick_out          = ts_tick_in;
-  assign ts_clr_out           = ts_clr_in;
-  assign pad_out              = pad_in;
-  assign host_addr_out        = host_addr_in;
-  assign host_wdata_out       = host_wdata_in;
-  assign qspi_pair_out        = qspi_pair_in;
-  assign qspi_c1_out          = qspi_c1_in;
-  assign qspi_buf_tx_push_out = qspi_buf_tx_push_in;
-  assign qspi_buf_rx_pop_out  = qspi_buf_rx_pop_in;
-  assign qspi_rd_flen_out     = qspi_rd_flen_in;
-  assign imem_lo_wr_en_out    = imem_lo_wr_en_in;
-  assign imem_wr_en_out       = imem_wr_en_in;
-  assign imem_pair_out        = imem_pair_in;
-  assign imem_wr_c1_out       = imem_wr_c1_in;
-  assign csr_wr_en_out        = csr_wr_en_in;
-  assign csr_rd_en_out        = csr_rd_en_in;
-  assign csr_pair_out         = csr_pair_in;
-  assign csr_c1_out           = csr_c1_in;
+  // Encoded host_op values (mutually exclusive strobes + atomic broadcasts)
+  localparam [3:0]
+    OP_NOP      = 4'd0,
+    OP_TX_PUSH  = 4'd1,
+    OP_RX_POP   = 4'd2,
+    OP_RD_FLEN  = 4'd3,
+    OP_IMEM_LO  = 4'd4,
+    OP_IMEM_WR  = 4'd5,
+    OP_CSR_WR   = 4'd6,
+    OP_CSR_RD   = 4'd7,
+    OP_RUN_WR   = 4'd8,
+    OP_FLUSH    = 4'd9,
+    OP_IRQ_RD   = 4'd10,
+    OP_IRQ_CLR  = 4'd11,
+    OP_IRQ_MASK = 4'd12;
 
-  // Local pair-select decode
-  wire qspi_pair_hit    = (qspi_pair_in == pair_id_in);
-  wire qspi_sel_c0      = qspi_pair_hit && !qspi_c1_in;
-  wire qspi_sel_c1      = qspi_pair_hit &&  qspi_c1_in;
-  wire imem_pair_hit    = (imem_pair_in == pair_id_in);
-  wire csr_pair_hit     = (csr_pair_in == pair_id_in);
-  wire csr_rd_en        = csr_rd_en_in && csr_pair_hit;
-  wire csr_c1           = csr_c1_in;
+  // Pass-through & shift feedthroughs (#W -> #E)
+  assign rst_n_out         = rst_n_in;
+  assign pair_id_out       = pair_id_in + 2'd1;
+  assign ts_tick_out       = ts_tick_in;
+  assign ts_clr_out        = ts_clr_in;
+  assign pad_out           = pad_in;
+  assign host_addr_out     = host_addr_in;
+  assign host_wdata_out    = host_wdata_in;
+  assign host_core_sel_out = host_core_sel_in;
+  assign host_op_out       = host_op_in;
+
+  // Local pair-select & op decode
+  wire [1:0] host_pair          = host_core_sel_in[2:1];
+  wire       host_c1            = host_core_sel_in[0];
+  wire       pair_hit           = (host_pair == pair_id_in);
+  wire       qspi_buf_tx_push_in = (host_op_in == OP_TX_PUSH);
+  wire       qspi_buf_rx_pop_in  = (host_op_in == OP_RX_POP);
+  wire       qspi_rd_flen_in     = (host_op_in == OP_RD_FLEN);
+  wire       imem_lo_wr_en_in    = (host_op_in == OP_IMEM_LO);
+  wire       imem_wr_en_in       = (host_op_in == OP_IMEM_WR);
+  wire       csr_wr_en_in        = (host_op_in == OP_CSR_WR);
+  wire       csr_rd_en_in        = (host_op_in == OP_CSR_RD);
+  wire       op_run_wr           = (host_op_in == OP_RUN_WR);
+  wire       op_flush            = (host_op_in == OP_FLUSH);
+  wire       op_irq_rd           = (host_op_in == OP_IRQ_RD);
+  wire       op_irq_clr          = (host_op_in == OP_IRQ_CLR);
+  wire       op_irq_mask         = (host_op_in == OP_IRQ_MASK);
+
+  wire [1:0] pair_wslice         = (pair_id_in == 2'd0) ? host_wdata_in[1:0] :
+                                   (pair_id_in == 2'd1) ? host_wdata_in[3:2] :
+                                   (pair_id_in == 2'd2) ? host_wdata_in[5:4] :
+                                                          host_wdata_in[7:6];
+
+  wire qspi_pair_hit    = pair_hit;
+  wire qspi_sel_c0      = pair_hit && !host_c1;
+  wire qspi_sel_c1      = pair_hit &&  host_c1;
+  wire imem_pair_hit    = pair_hit;
+  wire csr_pair_hit     = pair_hit;
+  wire csr_rd_en        = csr_rd_en_in && pair_hit;
+  wire csr_c1           = host_c1;
   wire ts_tick          = ts_tick_in;
   wire ts_clr           = ts_clr_in;
   wire qspi_buf_rx_pop  = qspi_buf_rx_pop_in;
   wire qspi_rd_flen     = qspi_rd_flen_in;
-  wire [1:0] core_run   = core_run_in[1:0];
-  wire [1:0] flush_mask = flush_mask_in[1:0];
+  wire [1:0] flush_mask = op_flush ? pair_wslice : 2'b00;
   wire [1:0] core_irq_set;
   wire [1:0] core_halted;
   wire [1:0] buf_irq;
@@ -127,6 +117,25 @@ module core_pair #(
   wire [1:0] qspi_rx_feof;
 
   wire rst_n = rst_n_in;
+
+  // Local per-pair core_run, sticky irq_status, and irq_mask (eliminates 64 W<->E pins).
+  reg [1:0] core_run_q;
+  reg [1:0] irq_status_q;
+  reg [1:0] irq_mask_q;
+  wire [1:0] core_run    = core_run_q;
+  wire [1:0] irq_pending = irq_status_q | buf_irq;
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      core_run_q   <= 2'd0;
+      irq_status_q <= 2'd0;
+      irq_mask_q   <= 2'b11;
+    end else begin
+      if (op_run_wr)   core_run_q <= pair_wslice;
+      if (op_irq_mask) irq_mask_q <= pair_wslice;
+      irq_status_q <= (irq_status_q | core_irq_set) & ~(op_irq_clr ? pair_wslice : 2'b00);
+    end
+  end
 
   // Registered local write slice per core_pair (keeps write fanout local instead of routing wide global buses).
   reg       csr_wr_en_q;
@@ -139,9 +148,7 @@ module core_pair #(
   reg [8:0] wr_data_q;
   reg [5:0] wr_addr_q;
 
-  wire local_any_wr = (csr_wr_en_in && csr_pair_hit) ||
-                      ((imem_lo_wr_en_in || imem_wr_en_in) && imem_pair_hit) ||
-                      (qspi_buf_tx_push_in && qspi_pair_hit);
+  wire local_any_wr = (csr_wr_en_in || imem_lo_wr_en_in || imem_wr_en_in || qspi_buf_tx_push_in) && pair_hit;
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -153,13 +160,13 @@ module core_pair #(
       qspi_tx_push_q  <= 1'b0;
       qspi_tx_c1_q    <= 1'b0;
     end else begin
-      csr_wr_en_q     <= csr_wr_en_in && csr_pair_hit;
-      csr_wr_c1_q     <= csr_c1_in;
-      imem_lo_wr_en_q <= imem_lo_wr_en_in && imem_pair_hit;
-      imem_wr_en_q    <= imem_wr_en_in    && imem_pair_hit;
-      imem_wr_c1_q    <= imem_wr_c1_in;
-      qspi_tx_push_q  <= qspi_buf_tx_push_in && qspi_pair_hit;
-      qspi_tx_c1_q    <= qspi_c1_in;
+      csr_wr_en_q     <= csr_wr_en_in && pair_hit;
+      csr_wr_c1_q     <= host_c1;
+      imem_lo_wr_en_q <= imem_lo_wr_en_in && pair_hit;
+      imem_wr_en_q    <= imem_wr_en_in    && pair_hit;
+      imem_wr_c1_q    <= host_c1;
+      qspi_tx_push_q  <= qspi_buf_tx_push_in && pair_hit;
+      qspi_tx_c1_q    <= host_c1;
     end
   end
 
@@ -182,12 +189,11 @@ module core_pair #(
   wire [6:0] host_addr  = host_addr_in;
   wire [8:0] host_wdata = wr_data_q;
 
-  // Return-chain outputs (#E -> #W)
-  assign core_irq_set_out = {core_irq_set_in[5:0], core_irq_set};
-  assign buf_irq_out      = {buf_irq_in[5:0],      buf_irq};
-  assign sel_tx_full_out  = qspi_pair_hit ? (qspi_c1_in ? buf_tx_full[1]  : buf_tx_full[0])  : sel_tx_full_in;
-  assign sel_rx_feof_out  = qspi_pair_hit ? (qspi_c1_in ? qspi_rx_feof[1] : qspi_rx_feof[0]) : sel_rx_feof_in;
-  wire   _unused_halted   = &{core_halted, 1'b0};
+  // Return-chain outputs (#E -> #W): 1-bit N-pair-agnostic OR-chain IRQ
+  assign irq_out         = irq_in | (|(irq_pending & irq_mask_q));
+  assign sel_tx_full_out = pair_hit ? (host_c1 ? buf_tx_full[1]  : buf_tx_full[0])  : sel_tx_full_in;
+  assign sel_rx_feof_out = pair_hit ? (host_c1 ? qspi_rx_feof[1] : qspi_rx_feof[0]) : sel_rx_feof_in;
+  wire   _unused_halted  = &{core_halted, 1'b0};
 
   // Internal interconnect
   wire [7:0]  core_imem_pc   [0:1];
@@ -289,7 +295,14 @@ module core_pair #(
                                 qspi_rd_flen ? {2'b00, rx_flen_mux} :
                                                rx_data_mux;
   wire local_rdata_active = csr_rd_en || qspi_sel_c0 || qspi_sel_c1;
-  assign host_rdata_out = local_rdata_active ? local_host_rdata : host_rdata_in;
+  wire [7:0] irq_merged_rdata =
+      (pair_id_in == 2'd0) ? {host_rdata_in[7:2], irq_pending} :
+      (pair_id_in == 2'd1) ? {host_rdata_in[7:4], irq_pending, host_rdata_in[1:0]} :
+      (pair_id_in == 2'd2) ? {host_rdata_in[7:6], irq_pending, host_rdata_in[3:0]} :
+                             {irq_pending,        host_rdata_in[5:0]};
+  assign host_rdata_out = op_irq_rd          ? {1'b0, irq_merged_rdata} :
+                          local_rdata_active ? local_host_rdata :
+                                               host_rdata_in;
 
   // Asymmetric IMEM chaining: Core 0 may chain into SRAM 1 (PC[6]=1); Core 1 reads SRAM 1 only
   wire _unused_chain1 = core_cfg_imem_chain[1];
@@ -353,12 +366,7 @@ module core_pair #(
       wire       local_rx_in  = (rx_sel  < 4'd10) ? pad_in[rx_sel]  : 1'b0;
       wire       local_aux_in = (aux_sel < 4'd10) ? pad_in[aux_sel] : 1'b0;
 
-      core #(
-          .HAS_HS_PHY   (HAS_HS_PHY),
-          .HAS_TX_ENC   (HAS_TX_ENC),
-          .HAS_RX_DEC   (HAS_RX_DEC),
-          .HAS_CRC15_16 (HAS_CRC15_16)
-      ) u_core (
+      core u_core (
           .clk            (clk),
           .rst_n          (rst_n),
           .core_run       (core_run[i]),

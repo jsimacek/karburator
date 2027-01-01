@@ -27,11 +27,11 @@ module tt_um_karburator #(
   localparam [7:0] CHIP_REV_VAL = 8'h01;
 
   // Global CSRs
-  reg [7:0]  global_cfg;
   reg [7:0]  core_run;
   reg [7:0]  irq_status;
   reg [7:0]  irq_mask;
   reg [7:0]  err_status;
+  reg [9:0]  pad_sync_en;    // [7:0]=uio[7:0], [9:8]=ui_in[7:6] (1=2-FF sync, 0=bypass)
   reg [7:0]  ts_cfg;         // [0]=EN, [2:1]=PRESCALER (0:1, 1:6, 2:60, 3:600), [3]=TS_CLR (W1C)
   reg [15:0] ts_counter;
   reg [9:0]  ts_prescale_cnt;
@@ -63,21 +63,21 @@ module tt_um_karburator #(
   wire [3:0]  qspi_dout;
   wire        qspi_rdy;
 
-  // Per-core interconnect arrays (flat 8-core view)
-  wire [7:0]  core_irq_set;
+  // Per-core interconnect arrays (compact N-pair-agnostic return chain)
+  wire        irq_chain;
   wire        sel_tx_full_chain;
   wire        sel_rx_feof_chain;
   wire [8:0]  host_rdata_chain;
-  wire [7:0]  core_buf_irq;
 
   wire [7:0]  core_out_tx_d;
   wire [7:0]  core_out_side0;
   wire [7:0]  core_out_side1;
   wire [7:0]  core_out_oe;
 
-  // Live IRQ / ERR snapshots
-  wire [7:0] irq_pending = irq_status | core_buf_irq;
-  wire       irq_pin     = |(irq_pending & irq_mask);
+  // Live IRQ / ERR snapshots (irq_chain is a 1-bit OR-chain across all active pairs)
+  wire       op_irq_rd_w  = qspi_csr_rd_en && !qspi_csr_is_core && (qspi_csr_addr == 5'h03);
+  wire [7:0] irq_pending  = host_rdata_chain[7:0];
+  wire       irq_pin      = irq_chain;
 
   // CSR Read Mux (Global + Per-Core)
   reg [7:0] global_csr_rdata;
@@ -85,11 +85,12 @@ module tt_um_karburator #(
     case (qspi_csr_addr)
       5'h00: global_csr_rdata = CHIP_ID_VAL;
       5'h01: global_csr_rdata = CHIP_REV_VAL;
-      5'h02: global_csr_rdata = global_cfg;
-      5'h03: global_csr_rdata = core_run;
-      5'h04: global_csr_rdata = irq_pending;
-      5'h05: global_csr_rdata = irq_mask;
-      5'h06: global_csr_rdata = err_status;
+      5'h02: global_csr_rdata = core_run;
+      5'h03: global_csr_rdata = irq_pending; // collected from all pairs via OP_IRQ_RD on host_rdata
+      5'h04: global_csr_rdata = irq_mask;
+      5'h05: global_csr_rdata = err_status;
+      5'h06: global_csr_rdata = pad_sync_en[7:0];
+      5'h07: global_csr_rdata = {6'd0, pad_sync_en[9:8]};
       5'h08: global_csr_rdata = ts_cfg;
       5'h0A: global_csr_rdata = ts_counter[7:0];
       5'h0B: global_csr_rdata = ts_latch_hi;
@@ -119,7 +120,7 @@ module tt_um_karburator #(
       .qspi_din          (ui_in[3:0]),
       .qspi_dout         (qspi_dout),
       .qspi_rdy          (qspi_rdy),
-      .irq_snapshot      (irq_pending),
+      .irq_snapshot      ({7'd0, irq_pin}),
       .err_snapshot      (err_status),
       .sel_core          (qspi_sel_core),
       .buf_tx_push       (qspi_buf_tx_push),
@@ -159,17 +160,52 @@ module tt_um_karburator #(
   wire any_ts_clr  = host_ts_clr;
   wire ts_tick_w   = ts_cfg[0] && (ts_prescale_cnt >= ts_prescale_max);
 
+  wire [3:0] host_op_w =
+      (qspi_buf_tx_push)                                          ? 4'd1  : // OP_TX_PUSH
+      (qspi_buf_rx_pop)                                           ? 4'd2  : // OP_RX_POP
+      (qspi_buf_rd_flen_en)                                       ? 4'd3  : // OP_RD_FLEN
+      (qspi_imem_lo_wr_en)                                        ? 4'd4  : // OP_IMEM_LO
+      (qspi_imem_wr_en)                                           ? 4'd5  : // OP_IMEM_WR
+      (qspi_csr_wr_en && qspi_csr_is_core)                        ? 4'd6  : // OP_CSR_WR
+      (qspi_csr_rd_en && qspi_csr_is_core)                        ? 4'd7  : // OP_CSR_RD
+      ((qspi_csr_wr_en && !qspi_csr_is_core && qspi_csr_addr == 5'h02) ||
+       (|ctrl_start_mask) || (|ctrl_stop_mask))                   ? 4'd8  : // OP_RUN_WR
+      (|ctrl_flush_mask)                                          ? 4'd9  : // OP_FLUSH
+      (op_irq_rd_w)                                               ? 4'd10 : // OP_IRQ_RD
+      ((qspi_csr_wr_en && !qspi_csr_is_core && qspi_csr_addr == 5'h03) ||
+       (|ctrl_clr_mask))                                          ? 4'd11 : // OP_IRQ_CLR
+      (qspi_csr_wr_en && !qspi_csr_is_core && qspi_csr_addr == 5'h04) ? 4'd12 : // OP_IRQ_MASK
+                                                                    4'd0;   // OP_NOP
+
+  wire [2:0] host_core_sel_w =
+      (qspi_imem_lo_wr_en || qspi_imem_wr_en) ? qspi_imem_wr_core :
+      (qspi_csr_wr_en || qspi_csr_rd_en)     ? qspi_csr_core :
+                                               qspi_sel_core;
+
+  wire [7:0] next_core_run_w = (qspi_csr_wr_en && !qspi_csr_is_core && qspi_csr_addr == 5'h02)
+                             ? qspi_csr_wdata
+                             : ((core_run | ctrl_start_mask) & ~ctrl_stop_mask);
+
   wire [6:0]  shared_host_addr  = (qspi_imem_lo_wr_en || qspi_imem_wr_en) ? {1'b0, qspi_imem_wr_addr} :
                                   (qspi_csr_wr_en || qspi_csr_rd_en)     ? {2'b00, qspi_csr_addr} :
                                                                            qspi_buf_rd_max_len;
   wire [8:0]  shared_host_wdata = (qspi_imem_lo_wr_en || qspi_imem_wr_en) ? {1'b0, qspi_imem_wr_byte} :
+                                  (host_op_w == 4'd8)                    ? {1'b0, next_core_run_w} :
+                                  (host_op_w == 4'd9)                    ? {1'b0, ctrl_flush_mask} :
+                                  (host_op_w == 4'd11 && (|ctrl_clr_mask)) ? {1'b0, ctrl_clr_mask} :
                                   qspi_csr_wr_en                         ? {1'b0, qspi_csr_wdata} :
                                                                            qspi_buf_tx_data;
-  wire [9:0]  pad_in_bus        = {ui_in[7:6], uio_in};
+  // 2-FF input synchronizer on all 10 proto input pads (20 FFs + 10 bypass muxes, protects all 8 cores)
+  wire [9:0]  pad_in_raw        = {ui_in[7:6], uio_in};
+  reg  [9:0]  pad_in_sync1;
+  reg  [9:0]  pad_in_sync2;
+  wire [9:0]  pad_in_bus        = (pad_in_sync2 & pad_sync_en) | (pad_in_raw & ~pad_sync_en);
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      global_cfg      <= 8'd0;
+      pad_in_sync1    <= 10'd0;
+      pad_in_sync2    <= 10'd0;
+      pad_sync_en     <= 10'h3FF;
       core_run        <= 8'd0;
       irq_status      <= 8'd0;
       irq_mask        <= 8'hFF;
@@ -179,6 +215,8 @@ module tt_um_karburator #(
       ts_prescale_cnt <= 10'd0;
       ts_latch_hi     <= 8'd0;
     end else begin
+      pad_in_sync1 <= pad_in_raw;
+      pad_in_sync2 <= pad_in_sync1;
       if (any_ts_clr) begin
         ts_counter      <= 16'd0;
         ts_prescale_cnt <= 10'd0;
@@ -196,17 +234,19 @@ module tt_um_karburator #(
       end
 
       core_run   <= (core_run | ctrl_start_mask) & ~ctrl_stop_mask;
-      irq_status <= (irq_status | core_irq_set) & ~ctrl_clr_mask;
-      err_status <= (err_status | (qspi_imem_wr_en && core_run[qspi_imem_wr_core] ? (8'd1 << qspi_imem_wr_core) : 8'd0))
+      err_status <= (err_status
+                     | (qspi_imem_wr_en && core_run[qspi_imem_wr_core] ? (8'd1 << qspi_imem_wr_core) : 8'd0)
+                     | (qspi_buf_tx_push && sel_tx_full_chain           ? (8'd1 << qspi_sel_core)     : 8'd0))
                     & ~ctrl_clr_mask;
 
       if (qspi_csr_wr_en && !qspi_csr_is_core) begin
         case (qspi_csr_addr)
-          5'h02: global_cfg <= qspi_csr_wdata;
-          5'h03: core_run   <= qspi_csr_wdata;
-          5'h04: irq_status <= irq_status & ~qspi_csr_wdata;
-          5'h05: irq_mask   <= qspi_csr_wdata;
-          5'h06: err_status <= err_status & ~qspi_csr_wdata;
+          5'h02: core_run   <= qspi_csr_wdata;
+          5'h03: irq_status <= irq_status & ~qspi_csr_wdata;
+          5'h04: irq_mask   <= qspi_csr_wdata;
+          5'h05: err_status <= err_status & ~qspi_csr_wdata;
+          5'h06: pad_sync_en[7:0] <= qspi_csr_wdata;
+          5'h07: pad_sync_en[9:8] <= qspi_csr_wdata[1:0];
           5'h08: ts_cfg     <= {5'd0, qspi_csr_wdata[2:0]}; // [3]=W1C clear pulse only
           default: ;
         endcase
@@ -214,88 +254,68 @@ module tt_um_karburator #(
     end
   end
 
-  // PAD_CFG[0..9] latch-based storage (shared 8b dllrq_1 staging + lgcp_1/dlhrq_1 per byte)
+  // PAD_CFG[0..9] latch-based storage (shared 8b dllrq_1 staging + lgcp_1/dlhrq_1 per byte).
+  // dlygate4sd3_1 adds fast-corner hold margin from u_pad_cfg_stage (clk_regs) to
+  // gen_pad_cfg's ICG-gated wclk latches (fixes all 16 -49..-16 ps hold violations).
   wire [7:0] global_csr_wdata_lat;
+  wire [7:0] global_csr_wdata_dly;
   latch_stage #(.WIDTH(8)) u_pad_cfg_stage (
       .clk   (clk),
       .rst_n (rst_n),
       .d     (qspi_csr_wdata),
       .q     (global_csr_wdata_lat)
   );
-  genvar pc_i;
+  genvar pc_d, pc_i;
   generate
+    for (pc_d = 0; pc_d < 8; pc_d = pc_d + 1) begin : gen_pad_cfg_dly
+      sg13cmos5l_dlygate4sd3_1 u_dly (
+          .A (global_csr_wdata_lat[pc_d]),
+          .X (global_csr_wdata_dly[pc_d])
+      );
+    end
     for (pc_i = 0; pc_i < 10; pc_i = pc_i + 1) begin : gen_pad_cfg
       latch_reg #(.WIDTH(8)) u_pad_cfg (
           .clk       (clk),
           .rst_n     (rst_n),
           .wen       (qspi_csr_wr_en && !qspi_csr_is_core && (qspi_csr_addr == (5'h10 + pc_i[4:0]))),
-          .wdata_lat (global_csr_wdata_lat),
+          .wdata_lat (global_csr_wdata_dly),
           .q         (pad_cfg[pc_i*8 +: 8])
       );
     end
   endgenerate
 
-  // Core Pairs (1..4) with #W <-> #E daisy-chained host, status & pad bus
-  wire       chain_rst_n            [0:4];
-  wire [7:0] chain_core_run         [0:4];
-  wire [7:0] chain_flush_mask       [0:4];
-  wire [1:0] chain_pair_id          [0:4];
-  wire       chain_ts_tick          [0:4];
-  wire       chain_ts_clr           [0:4];
-  wire [9:0] chain_pad              [0:4];
-  wire [6:0] chain_host_addr        [0:4];
-  wire [8:0] chain_host_wdata       [0:4];
-  wire [1:0] chain_qspi_pair        [0:4];
-  wire       chain_qspi_c1          [0:4];
-  wire       chain_qspi_buf_tx_push [0:4];
-  wire       chain_qspi_buf_rx_pop  [0:4];
-  wire       chain_qspi_rd_flen     [0:4];
-  wire       chain_imem_lo_wr_en    [0:4];
-  wire       chain_imem_wr_en       [0:4];
-  wire [1:0] chain_imem_pair        [0:4];
-  wire       chain_imem_wr_c1       [0:4];
-  wire       chain_csr_wr_en        [0:4];
-  wire       chain_csr_rd_en        [0:4];
-  wire [1:0] chain_csr_pair         [0:4];
-  wire       chain_csr_c1           [0:4];
-  wire [8:0] chain_host_rdata       [0:4];
-  wire [7:0] chain_core_irq_set     [0:4];
-  wire [7:0] chain_buf_irq          [0:4];
-  wire       chain_sel_tx_full      [0:4];
-  wire       chain_sel_rx_feof      [0:4];
+  // Core Pairs (1..4) with compact #W <-> #E daisy-chained host, status & pad bus
+  wire       chain_rst_n       [0:4];
+  wire [1:0] chain_pair_id     [0:4];
+  wire       chain_ts_tick     [0:4];
+  wire       chain_ts_clr      [0:4];
+  wire [9:0] chain_pad         [0:4];
+  wire [6:0] chain_host_addr   [0:4];
+  wire [8:0] chain_host_wdata  [0:4];
+  wire [2:0] chain_core_sel    [0:4];
+  wire [3:0] chain_host_op     [0:4];
+  wire [8:0] chain_host_rdata  [0:4];
+  wire       chain_irq         [0:4];
+  wire       chain_sel_tx_full [0:4];
+  wire       chain_sel_rx_feof [0:4];
 
-  assign chain_rst_n[0]            = rst_n;
-  assign chain_core_run[0]         = core_run;
-  assign chain_flush_mask[0]       = ctrl_flush_mask;
-  assign chain_pair_id[0]          = 2'd0;
-  assign chain_ts_tick[0]          = ts_tick_w;
-  assign chain_ts_clr[0]           = any_ts_clr;
-  assign chain_pad[0]              = pad_in_bus;
-  assign chain_host_addr[0]        = shared_host_addr;
-  assign chain_host_wdata[0]       = shared_host_wdata;
-  assign chain_qspi_pair[0]        = qspi_sel_core[2:1];
-  assign chain_qspi_c1[0]          = qspi_sel_core[0];
-  assign chain_qspi_buf_tx_push[0] = qspi_buf_tx_push;
-  assign chain_qspi_buf_rx_pop[0]  = qspi_buf_rx_pop;
-  assign chain_qspi_rd_flen[0]     = qspi_buf_rd_flen_en;
-  assign chain_imem_lo_wr_en[0]    = qspi_imem_lo_wr_en;
-  assign chain_imem_wr_en[0]       = qspi_imem_wr_en;
-  assign chain_imem_pair[0]        = qspi_imem_wr_core[2:1];
-  assign chain_imem_wr_c1[0]       = qspi_imem_wr_core[0];
-  assign chain_csr_wr_en[0]        = qspi_csr_wr_en && qspi_csr_is_core;
-  assign chain_csr_rd_en[0]        = qspi_csr_rd_en && qspi_csr_is_core;
-  assign chain_csr_pair[0]         = qspi_csr_core[2:1];
-  assign chain_csr_c1[0]           = qspi_csr_core[0];
-  assign chain_host_rdata[4]       = 9'd0;
-  assign chain_core_irq_set[4]     = 8'd0;
-  assign chain_buf_irq[4]          = 8'd0;
-  assign chain_sel_tx_full[4]      = 1'b0;
-  assign chain_sel_rx_feof[4]      = 1'b0;
-  assign host_rdata_chain          = chain_host_rdata[0];
-  assign core_irq_set              = chain_core_irq_set[0];
-  assign core_buf_irq              = chain_buf_irq[0];
-  assign sel_tx_full_chain         = chain_sel_tx_full[0];
-  assign sel_rx_feof_chain         = chain_sel_rx_feof[0];
+  assign chain_rst_n[0]       = rst_n;
+  assign chain_pair_id[0]     = 2'd0;
+  assign chain_ts_tick[0]     = ts_tick_w;
+  assign chain_ts_clr[0]      = any_ts_clr;
+  assign chain_pad[0]         = pad_in_bus;
+  assign chain_host_addr[0]   = shared_host_addr;
+  assign chain_host_wdata[0]  = shared_host_wdata;
+  assign chain_core_sel[0]    = host_core_sel_w;
+  assign chain_host_op[0]     = host_op_w;
+  assign chain_host_rdata[4]  = 9'd0;
+  assign chain_irq[4]         = 1'b0;
+  assign chain_sel_tx_full[4] = 1'b0;
+  assign chain_sel_rx_feof[4] = 1'b0;
+  assign host_rdata_chain     = chain_host_rdata[0];
+  assign irq_chain            = chain_irq[0];
+  assign sel_tx_full_chain    = chain_sel_tx_full[0];
+  assign sel_rx_feof_chain    = chain_sel_rx_feof[0];
 
   genvar p;
   generate
@@ -304,104 +324,57 @@ module tt_um_karburator #(
       localparam integer C1 = 2*p + 1;
 
       if (p < NUM_PAIRS) begin : gen_active_pair
-        core_pair #(
-            .HAS_HS_PHY   (1),
-            .HAS_TX_ENC   (1),
-            .HAS_RX_DEC   (1),
-            .HAS_CRC15_16 (1)
-        ) u_pair (
-            .clk                  (clk),
-            .out_tx_d             (core_out_tx_d[C1:C0]),
-            .out_side0            (core_out_side0[C1:C0]),
-            .out_side1            (core_out_side1[C1:C0]),
-            .out_oe               (core_out_oe[C1:C0]),
-            .rst_n_in             (chain_rst_n[p]),
-            .rst_n_out            (chain_rst_n[p+1]),
-            .core_run_in          (chain_core_run[p]),
-            .core_run_out         (chain_core_run[p+1]),
-            .flush_mask_in        (chain_flush_mask[p]),
-            .flush_mask_out       (chain_flush_mask[p+1]),
-            .pair_id_in           (chain_pair_id[p]),
-            .pair_id_out          (chain_pair_id[p+1]),
-            .ts_tick_in           (chain_ts_tick[p]),
-            .ts_tick_out          (chain_ts_tick[p+1]),
-            .ts_clr_in            (chain_ts_clr[p]),
-            .ts_clr_out           (chain_ts_clr[p+1]),
-            .pad_in               (chain_pad[p]),
-            .pad_out              (chain_pad[p+1]),
-            .host_addr_in         (chain_host_addr[p]),
-            .host_addr_out        (chain_host_addr[p+1]),
-            .host_wdata_in        (chain_host_wdata[p]),
-            .host_wdata_out       (chain_host_wdata[p+1]),
-            .qspi_pair_in         (chain_qspi_pair[p]),
-            .qspi_pair_out        (chain_qspi_pair[p+1]),
-            .qspi_c1_in           (chain_qspi_c1[p]),
-            .qspi_c1_out          (chain_qspi_c1[p+1]),
-            .qspi_buf_tx_push_in  (chain_qspi_buf_tx_push[p]),
-            .qspi_buf_tx_push_out (chain_qspi_buf_tx_push[p+1]),
-            .qspi_buf_rx_pop_in   (chain_qspi_buf_rx_pop[p]),
-            .qspi_buf_rx_pop_out  (chain_qspi_buf_rx_pop[p+1]),
-            .qspi_rd_flen_in      (chain_qspi_rd_flen[p]),
-            .qspi_rd_flen_out     (chain_qspi_rd_flen[p+1]),
-            .imem_lo_wr_en_in     (chain_imem_lo_wr_en[p]),
-            .imem_lo_wr_en_out    (chain_imem_lo_wr_en[p+1]),
-            .imem_wr_en_in        (chain_imem_wr_en[p]),
-            .imem_wr_en_out       (chain_imem_wr_en[p+1]),
-            .imem_pair_in         (chain_imem_pair[p]),
-            .imem_pair_out        (chain_imem_pair[p+1]),
-            .imem_wr_c1_in        (chain_imem_wr_c1[p]),
-            .imem_wr_c1_out       (chain_imem_wr_c1[p+1]),
-            .csr_wr_en_in         (chain_csr_wr_en[p]),
-            .csr_wr_en_out        (chain_csr_wr_en[p+1]),
-            .csr_rd_en_in         (chain_csr_rd_en[p]),
-            .csr_rd_en_out        (chain_csr_rd_en[p+1]),
-            .csr_pair_in          (chain_csr_pair[p]),
-            .csr_pair_out         (chain_csr_pair[p+1]),
-            .csr_c1_in            (chain_csr_c1[p]),
-            .csr_c1_out           (chain_csr_c1[p+1]),
-            .host_rdata_in        (chain_host_rdata[p+1]),
-            .host_rdata_out       (chain_host_rdata[p]),
-            .core_irq_set_in      (chain_core_irq_set[p+1]),
-            .core_irq_set_out     (chain_core_irq_set[p]),
-            .buf_irq_in           (chain_buf_irq[p+1]),
-            .buf_irq_out          (chain_buf_irq[p]),
-            .sel_tx_full_in       (chain_sel_tx_full[p+1]),
-            .sel_tx_full_out      (chain_sel_tx_full[p]),
-            .sel_rx_feof_in       (chain_sel_rx_feof[p+1]),
-            .sel_rx_feof_out      (chain_sel_rx_feof[p])
+        core_pair u_pair (
+            .clk               (clk),
+            .out_tx_d          (core_out_tx_d[C1:C0]),
+            .out_side0         (core_out_side0[C1:C0]),
+            .out_side1         (core_out_side1[C1:C0]),
+            .out_oe            (core_out_oe[C1:C0]),
+            .rst_n_in          (chain_rst_n[p]),
+            .rst_n_out         (chain_rst_n[p+1]),
+            .pair_id_in        (chain_pair_id[p]),
+            .pair_id_out       (chain_pair_id[p+1]),
+            .ts_tick_in        (chain_ts_tick[p]),
+            .ts_tick_out       (chain_ts_tick[p+1]),
+            .ts_clr_in         (chain_ts_clr[p]),
+            .ts_clr_out        (chain_ts_clr[p+1]),
+            .pad_in            (chain_pad[p]),
+            .pad_out           (chain_pad[p+1]),
+            .host_addr_in      (chain_host_addr[p]),
+            .host_addr_out     (chain_host_addr[p+1]),
+            .host_wdata_in     (chain_host_wdata[p]),
+            .host_wdata_out    (chain_host_wdata[p+1]),
+            .host_core_sel_in  (chain_core_sel[p]),
+            .host_core_sel_out (chain_core_sel[p+1]),
+            .host_op_in        (chain_host_op[p]),
+            .host_op_out       (chain_host_op[p+1]),
+            .host_rdata_in     (chain_host_rdata[p+1]),
+            .host_rdata_out    (chain_host_rdata[p]),
+            .irq_in            (chain_irq[p+1]),
+            .irq_out           (chain_irq[p]),
+            .sel_tx_full_in    (chain_sel_tx_full[p+1]),
+            .sel_tx_full_out   (chain_sel_tx_full[p]),
+            .sel_rx_feof_in    (chain_sel_rx_feof[p+1]),
+            .sel_rx_feof_out   (chain_sel_rx_feof[p])
         );
       end else begin : gen_stub_pair
-        assign core_out_tx_d[C1:C0]        = 2'b00;
-        assign core_out_side0[C1:C0]       = 2'b00;
-        assign core_out_side1[C1:C0]       = 2'b00;
-        assign core_out_oe[C1:C0]          = 2'b00;
-        assign chain_rst_n[p+1]            = 1'b0;
-        assign chain_core_run[p+1]         = 8'd0;
-        assign chain_flush_mask[p+1]       = 8'd0;
-        assign chain_pair_id[p+1]          = 2'd0;
-        assign chain_ts_tick[p+1]          = 1'b0;
-        assign chain_ts_clr[p+1]           = 1'b0;
-        assign chain_pad[p+1]              = 10'd0;
-        assign chain_host_addr[p+1]        = 7'd0;
-        assign chain_host_wdata[p+1]       = 9'd0;
-        assign chain_qspi_pair[p+1]        = 2'd0;
-        assign chain_qspi_c1[p+1]          = 1'b0;
-        assign chain_qspi_buf_tx_push[p+1] = 1'b0;
-        assign chain_qspi_buf_rx_pop[p+1]  = 1'b0;
-        assign chain_qspi_rd_flen[p+1]     = 1'b0;
-        assign chain_imem_lo_wr_en[p+1]    = 1'b0;
-        assign chain_imem_wr_en[p+1]       = 1'b0;
-        assign chain_imem_pair[p+1]        = 2'd0;
-        assign chain_imem_wr_c1[p+1]       = 1'b0;
-        assign chain_csr_wr_en[p+1]        = 1'b0;
-        assign chain_csr_rd_en[p+1]        = 1'b0;
-        assign chain_csr_pair[p+1]         = 2'd0;
-        assign chain_csr_c1[p+1]           = 1'b0;
-        assign chain_host_rdata[p]         = 9'd0;
-        assign chain_core_irq_set[p]       = {chain_core_irq_set[p+1][5:0], 2'b00};
-        assign chain_buf_irq[p]            = {chain_buf_irq[p+1][5:0], 2'b00};
-        assign chain_sel_tx_full[p]        = chain_sel_tx_full[p+1];
-        assign chain_sel_rx_feof[p]        = chain_sel_rx_feof[p+1];
+        assign core_out_tx_d[C1:C0]  = 2'b00;
+        assign core_out_side0[C1:C0] = 2'b00;
+        assign core_out_side1[C1:C0] = 2'b00;
+        assign core_out_oe[C1:C0]    = 2'b00;
+        assign chain_rst_n[p+1]      = 1'b0;
+        assign chain_pair_id[p+1]    = 2'd0;
+        assign chain_ts_tick[p+1]    = 1'b0;
+        assign chain_ts_clr[p+1]     = 1'b0;
+        assign chain_pad[p+1]        = 10'd0;
+        assign chain_host_addr[p+1]  = 7'd0;
+        assign chain_host_wdata[p+1] = 9'd0;
+        assign chain_core_sel[p+1]   = 3'd0;
+        assign chain_host_op[p+1]    = 4'd0;
+        assign chain_host_rdata[p]   = 9'd0;
+        assign chain_irq[p]          = chain_irq[p+1];
+        assign chain_sel_tx_full[p]  = chain_sel_tx_full[p+1];
+        assign chain_sel_rx_feof[p]  = chain_sel_rx_feof[p+1];
       end
     end
   endgenerate

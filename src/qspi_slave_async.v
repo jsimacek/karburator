@@ -173,6 +173,10 @@ module qspi_slave_async (
   reg       imem_lo_phase;
   reg [4:0] csr_addr_q;
   reg       csr_rd_pending;
+  reg [1:0] csr_rd_wait;     // 0=idle, 1=wait cycle (let 4-pair chain settle), 2=capture
+  reg [1:0] rd_flen_state;   // 0=idle, 1=wait cycle, 2=capture {eof, len}
+  reg [6:0] rd_flen_max_q;
+  reg [1:0] rd_data_state;   // 0=idle, 1=wait cycle, 2=capture payload byte
   reg [7:0] ctrl_mask_q;
   reg [3:0] ctrl_pulse_q;
 
@@ -181,12 +185,13 @@ module qspi_slave_async (
   assign ctrl_flush_mask = ctrl_pulse_q[2] ? ctrl_mask_q : 8'd0;
   assign ctrl_clr_mask   = ctrl_pulse_q[3] ? ctrl_mask_q : 8'd0;
 
-  // Pop bytes continuously whenever RX CDC FIFO has data (also drains before EOF on cs_rise)
-  wire byte_tick     = !rx_fifo_empty;
+  // Pause popping RX CDC FIFO during 2-cycle daisy-chain readbacks (preserves 60 MHz timing)
+  wire rd_busy         = (csr_rd_wait != 2'd0) || (rd_flen_state != 2'd0) || (rd_data_state != 2'd0);
+  wire byte_tick       = !rx_fifo_empty && !rd_busy;
   assign rx_fifo_rd_en = byte_tick;
 
-  assign buf_rd_flen_en = (cmd_op == 3'b010 || cmd_op == 3'b011) && (byte_idx == 2'd1);
-  assign buf_rd_max_len = (cmd_op == 3'b010) ? rx_fifo_rd_data[6:0] : 7'd0;
+  assign buf_rd_flen_en = (rd_flen_state != 2'd0);
+  assign buf_rd_max_len = rd_flen_max_q;
   assign csr_addr       = csr_addr_q;
   assign csr_rd_en      = csr_rd_pending;
   assign csr_wr_en      = byte_tick && (cmd_op == 3'b101) && (byte_idx >= 2'd2);
@@ -217,6 +222,10 @@ module qspi_slave_async (
       csr_core         <= 3'd0;
       csr_addr_q       <= 5'd0;
       csr_rd_pending   <= 1'b0;
+      csr_rd_wait      <= 2'd0;
+      rd_flen_state    <= 2'd0;
+      rd_flen_max_q    <= 7'd0;
+      rd_data_state    <= 2'd0;
       ctrl_mask_q      <= 8'd0;
       ctrl_pulse_q     <= 4'd0;
       tx_fifo_wr_en    <= 1'b0;
@@ -235,14 +244,42 @@ module qspi_slave_async (
         xfer_eof_sent    <= 1'b1;
       end
 
-      // 1-cycle pipelined CSR readback -> TX CDC FIFO
-      if (csr_rd_pending) begin
+      // 2-cycle pipelined CSR readback -> TX CDC FIFO (breaks 4-pair round-trip)
+      if (csr_rd_wait == 2'd1) begin
+        csr_rd_wait <= 2'd2;
+      end else if (csr_rd_wait == 2'd2) begin
         if (!tx_fifo_full) begin
           tx_fifo_wr_en   <= 1'b1;
           tx_fifo_wr_data <= csr_rdata;
         end
         csr_addr_q     <= csr_addr_q + 5'd1;
         csr_rd_pending <= 1'b0;
+        csr_rd_wait    <= 2'd0;
+      end
+
+      // 2-cycle pipelined BUF_RD/BUF_XFER frame-length readback -> TX CDC FIFO
+      if (rd_flen_state == 2'd1) begin
+        rd_flen_state <= 2'd2;
+      end else if (rd_flen_state == 2'd2) begin
+        if (!tx_fifo_full) begin
+          tx_fifo_wr_en   <= 1'b1;
+          tx_fifo_wr_data <= {sel_rx_frame_eof, sel_rx_frame_len};
+        end
+        rd_rem_payload <= sel_rx_frame_len;
+        rd_send_status <= sel_rx_frame_eof;
+        rd_flen_state  <= 2'd0;
+      end
+
+      // 2-cycle pipelined BUF_RD/BUF_XFER payload byte readback -> TX CDC FIFO
+      if (rd_data_state == 2'd1) begin
+        rd_data_state <= 2'd2;
+      end else if (rd_data_state == 2'd2) begin
+        if (!tx_fifo_full) begin
+          tx_fifo_wr_en   <= 1'b1;
+          tx_fifo_wr_data <= sel_rx_data[7:0];
+        end
+        buf_rx_pop    <= 1'b1;
+        rd_data_state <= 2'd0;
       end
 
       if (byte_tick) begin
@@ -264,21 +301,13 @@ module qspi_slave_async (
             cmd_param <= rx_byte;
             case (cmd_op)
               3'b010: begin // BUF_RD
-                if (!tx_fifo_full) begin
-                  tx_fifo_wr_en   <= 1'b1;
-                  tx_fifo_wr_data <= {sel_rx_frame_eof, sel_rx_frame_len};
-                end
-                rd_rem_payload <= sel_rx_frame_len;
-                rd_send_status <= sel_rx_frame_eof;
+                rd_flen_max_q <= rx_byte[6:0];
+                rd_flen_state <= 2'd1;
               end
               3'b011: begin // BUF_XFER
-                xfer_tx_rem    <= rx_byte[6:0];
-                if (!tx_fifo_full) begin
-                  tx_fifo_wr_en   <= 1'b1;
-                  tx_fifo_wr_data <= {sel_rx_frame_eof, sel_rx_frame_len};
-                end
-                rd_rem_payload <= sel_rx_frame_len;
-                rd_send_status <= sel_rx_frame_eof;
+                xfer_tx_rem   <= rx_byte[6:0];
+                rd_flen_max_q <= 7'd0;
+                rd_flen_state <= 2'd1;
                 if (rx_byte[6:0] == 7'd0 && cmd_sub[1]) begin
                   xfer_eof_pending <= 1'b1;
                 end
@@ -293,6 +322,7 @@ module qspi_slave_async (
               3'b110: begin // CSR_RD
                 csr_addr_q     <= rx_byte[4:0];
                 csr_rd_pending <= 1'b1;
+                csr_rd_wait    <= 2'd1;
               end
               3'b111: begin // CTRL
                 ctrl_mask_q  <= rx_byte;
@@ -309,18 +339,10 @@ module qspi_slave_async (
               end
               3'b010: begin // BUF_RD
                 if (rd_rem_payload != 7'd0) begin
-                  if (!tx_fifo_full) begin
-                    tx_fifo_wr_en   <= 1'b1;
-                    tx_fifo_wr_data <= sel_rx_data[7:0];
-                  end
-                  buf_rx_pop     <= 1'b1;
+                  rd_data_state  <= 2'd1;
                   rd_rem_payload <= rd_rem_payload - 7'd1;
                 end else if (rd_send_status) begin
-                  if (!tx_fifo_full) begin
-                    tx_fifo_wr_en   <= 1'b1;
-                    tx_fifo_wr_data <= sel_rx_data[7:0];
-                  end
-                  buf_rx_pop     <= 1'b1;
+                  rd_data_state  <= 2'd1;
                   rd_send_status <= 1'b0;
                 end
               end
@@ -334,18 +356,10 @@ module qspi_slave_async (
                   end
                 end
                 if (rd_rem_payload != 7'd0) begin
-                  if (!tx_fifo_full) begin
-                    tx_fifo_wr_en   <= 1'b1;
-                    tx_fifo_wr_data <= sel_rx_data[7:0];
-                  end
-                  buf_rx_pop     <= 1'b1;
+                  rd_data_state  <= 2'd1;
                   rd_rem_payload <= rd_rem_payload - 7'd1;
                 end else if (rd_send_status) begin
-                  if (!tx_fifo_full) begin
-                    tx_fifo_wr_en   <= 1'b1;
-                    tx_fifo_wr_data <= sel_rx_data[7:0];
-                  end
-                  buf_rx_pop     <= 1'b1;
+                  rd_data_state  <= 2'd1;
                   rd_send_status <= 1'b0;
                 end
               end
@@ -362,12 +376,13 @@ module qspi_slave_async (
               end
               3'b110: begin // CSR_RD
                 csr_rd_pending <= 1'b1;
+                csr_rd_wait    <= 2'd1;
               end
               default: ;
             endcase
           end
         end
-      end else if (!cs_active) begin
+      end else if (!cs_active && !rd_busy) begin
         byte_idx       <= 2'd0;
         csr_rd_pending <= 1'b0;
         if (cs_rise) begin
