@@ -11,51 +11,61 @@
   "PG_STRAPS": [
     {
       "net": "VGND",
-      "layer": "Metal4",
-      "extend_macro_pins": {
-        "instance_substr": "u_pair",
-        "pin_y_min_um": 680.0,
-        "to_y_um": 689.6,
-        "overlap_um": 0.5
-      },
-      "reason": "Extend core_pair top-edge VGND Metal4 pin tips to packed bottom PG bus"
+      "layer": "Metal3",
+      "box": "0.00 7.96 1724.16 9.16",
+      "connect_layer": "Metal4",
+      "via_name": "Via3_s",
+      "reason": "Tie core_pair bottom-edge VGND abutment bus into left/right stdcell_grid M4 stripes"
     },
     {
       "net": "VPWR",
-      "layer": "Metal4",
-      "extend_macro_pins": {
-        "instance_substr": "u_pair",
-        "pin_y_min_um": 680.0,
-        "to_y_um": 691.2,
-        "overlap_um": 0.5
-      },
-      "reason": "Extend core_pair top-edge VPWR Metal4 pin tips to packed bottom PG bus"
+      "layer": "Metal3",
+      "box": "0.00 9.56 1724.16 10.76",
+      "connect_layer": "Metal4",
+      "via_name": "Via3_s",
+      "reason": "Tie core_pair bottom-edge VPWR abutment bus into left/right stdcell_grid M4 stripes"
     },
     {
       "net": "VGND",
-      "layer": "Metal3",
-      "box": "30.0 688.4 1690.0 689.6",
-      "connect_layer": "Metal4",
-      "via_name": "Via3_s",
-      "reason": "Packed top-corridor VGND Metal3 bus (clears 688.06 um, frees 19.44 um highway at y=691.2-710.64)"
+      "layer": "Metal4",
+      "box": "30.72 3.56 32.92 707.08",
+      "expose_bpin": true,
+      "reason": "TT-compliant 2.2 um full-height VGND pin (replaces 1.2 um PDN stripe ports)"
     },
     {
       "net": "VPWR",
-      "layer": "Metal3",
-      "box": "30.0 690.0 1690.0 691.2",
-      "connect_layer": "Metal4",
-      "via_name": "Via3_s",
-      "reason": "Packed top-corridor VPWR Metal3 bus (frees 19.44 um highway at y=691.2-710.64)"
+      "layer": "Metal4",
+      "box": "34.72 3.56 36.92 707.08",
+      "expose_bpin": true,
+      "reason": "TT-compliant 2.2 um full-height VPWR pin (replaces 1.2 um PDN stripe ports)"
+    },
+    {
+      "net": "VGND",
+      "layer": "Metal4",
+      "box": "75.68 3.56 77.88 707.08",
+      "expose_bpin": true,
+      "reason": "TT-compliant 2.2 um full-height VGND pin (replaces 1.2 um PDN stripe ports)"
+    },
+    {
+      "net": "VPWR",
+      "layer": "Metal4",
+      "box": "79.68 3.56 81.88 707.08",
+      "expose_bpin": true,
+      "reason": "TT-compliant 2.2 um full-height VPWR pin (replaces 1.2 um PDN stripe ports)"
     }
   ],
   "PLACEMENT_BLOCKAGES": [
     {
-      "box": "99.84 687.96 1724.16 710.64",
+      "box": "84.48 687.96 1724.16 710.64",
       "reason": "Top corridor above core_pair macros: keep clear for global routing / TT pin access"
     },
     {
-      "box": "1701.12 0 1724.16 687.96",
-      "reason": "Right-edge 23 um routing highway outside PDN grid: keep empty of cells/fillers/endcaps so no floating PSM-0038/0039"
+      "box": "1712.64 0.00 1724.16 264.60",
+      "reason": "East strip lower blockage: keep logic out of right band (tielo only in y=264.6..506.5)"
+    },
+    {
+      "box": "1712.64 506.52 1724.16 710.64",
+      "reason": "East strip upper blockage: keep logic out of right band (tielo only in y=264.6..506.5)"
     }
   ],
   "DESIGN_NAME": "tt_um_karburator",
@@ -78,9 +88,9 @@
   "RT_MAX_LAYER": "Metal4",
   "GRT_LAYER_ADJUSTMENTS": [
     0,
+    0.001,
     0.01,
-    0.1,
-    0.1,
+    0.01,
     0
   ],
   "GRT_ALLOW_CONGESTION": 1,
@@ -93,12 +103,6 @@
   ],
   "PDN_HORIZONTAL_HALO": 0,
   "PDN_VERTICAL_HALO": 0,
-  "PDN_OBSTRUCTIONS": [
-    "Metal1 1701.12 0 1724.16 687.96",
-    "Metal2 1701.12 0 1724.16 687.96",
-    "Metal3 1701.12 0 1724.16 687.96",
-    "Metal4 1701.12 0 1724.16 687.96"
-  ],
   "PDN_MULTILAYER": 0,
   "PDN_VPITCH": 44.96,
   "PDN_VSPACING": 1.8,
@@ -107,50 +111,50 @@
   "MACROS": {
     "core_pair": {
       "gds": [
-        "dir::../../runs/core_pair_v40/final/gds/core_pair.gds"
+        "dir::../../runs/core_pair_phy_v21/final/gds/core_pair.gds"
       ],
       "lef": [
-        "dir::../../runs/core_pair_v40/final/lef/core_pair.lef"
+        "dir::../../runs/core_pair_phy_v21/final/lef/core_pair.lef"
       ],
       "vh": [
         "dir::core_pair_bb.v"
       ],
       "lib": {
         "nom_typ_1p20V_25C": [
-          "dir::../../runs/core_pair_v40/final/lib/nom_typ_1p20V_25C/core_pair__nom_typ_1p20V_25C.lib"
+          "dir::../../runs/core_pair_phy_v21/final/lib/nom_typ_1p20V_25C/core_pair__nom_typ_1p20V_25C.lib"
         ],
         "nom_fast_1p32V_m40C": [
-          "dir::../../runs/core_pair_v40/final/lib/nom_fast_1p32V_m40C/core_pair__nom_fast_1p32V_m40C.lib"
+          "dir::../../runs/core_pair_phy_v21/final/lib/nom_fast_1p32V_m40C/core_pair__nom_fast_1p32V_m40C.lib"
         ],
         "nom_slow_1p08V_125C": [
-          "dir::../../runs/core_pair_v40/final/lib/nom_slow_1p08V_125C/core_pair__nom_slow_1p08V_125C.lib"
+          "dir::../../runs/core_pair_phy_v21/final/lib/nom_slow_1p08V_125C/core_pair__nom_slow_1p08V_125C.lib"
         ]
       },
       "instances": {
         "gen_pair[0].gen_active_pair.u_pair": {
           "location": [
-            99.84,
+            84.48,
             7.56
           ],
           "orientation": "N"
         },
         "gen_pair[1].gen_active_pair.u_pair": {
           "location": [
-            500.16,
+            491.52,
             7.56
           ],
           "orientation": "N"
         },
         "gen_pair[2].gen_active_pair.u_pair": {
           "location": [
-            900.48,
+            898.56,
             7.56
           ],
           "orientation": "N"
         },
         "gen_pair[3].gen_active_pair.u_pair": {
           "location": [
-            1300.80,
+            1305.60,
             7.56
           ],
           "orientation": "N"
@@ -158,9 +162,9 @@
       }
     }
   },
-  "PL_TARGET_DENSITY_PCT": 60,
+  "PL_TARGET_DENSITY_PCT": 70,
   "PL_MAX_PHI_COEFFICIENT": 0.98,
-  "GPL_CELL_PADDING": 1,
+  "GPL_CELL_PADDING": 0,
   "DPL_CELL_PADDING": 0,
   "PL_MAX_DISPLACEMENT_X": 1500,
   "PL_MAX_DISPLACEMENT_Y": 200,
@@ -172,7 +176,9 @@
   "RUN_CTS": 1,
   "RUN_LINTER": 0,
   "RUN_POST_GRT_DESIGN_REPAIR": true,
-  "RUN_POST_GRT_RESIZER_TIMING": false,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "MAX_FANOUT_CONSTRAINT": 16,
   "RUN_KLAYOUT_XOR": 0,
   "RUN_KLAYOUT_DRC": 1,
