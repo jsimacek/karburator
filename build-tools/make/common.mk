@@ -6,7 +6,7 @@
 PDK            ?= ihp-sg13cmos5l
 PDK_ROOT       ?= $(ROOT_DIR)/silicon/build/pdk
 DUNE_CACHE     ?= $(ROOT_DIR)/silicon/build/dune
-COMPONENT_DIR  ?= $(ROOT_DIR)/silicon
+LIB_DIR        ?= $(ROOT_DIR)/silicon/lib
 TT_SUPPORT_DIR ?= $(shell realpath $(ROOT_DIR)/tt 2>/dev/null || echo $(HOME)/git/tt-support-tools)
 
 HOST_UID       := $(shell id -u)
@@ -15,6 +15,19 @@ UID_GID        := $(HOST_UID):$(HOST_GID)
 
 IMG_HARDCAML   ?= karburator-hardcaml:local
 IMG_EDA        ?= karburator-eda:local
+
+STAMP_HARDCAML := $(ROOT_DIR)/silicon/build/.img_hardcaml
+STAMP_EDA      := $(ROOT_DIR)/silicon/build/.img_eda
+
+$(STAMP_HARDCAML): $(ROOT_DIR)/build-tools/docker/hardcaml.Dockerfile
+	@mkdir -p $(dir $@)
+	docker build -t $(IMG_HARDCAML) -f $< $(ROOT_DIR)
+	@touch $@
+
+$(STAMP_EDA): $(ROOT_DIR)/build-tools/docker/eda.Dockerfile
+	@mkdir -p $(dir $@)
+	docker build -t $(IMG_EDA) -f $< $(ROOT_DIR)
+	@touch $@
 
 DOCKER_HARDCAML = mkdir -p $(DUNE_CACHE) && docker run --rm --user $(UID_GID) \
 	-e HOME=/tmp \
