@@ -31,11 +31,11 @@ pads:
 cores:
   - id: 0
     name: usb_fs_tx
-    program: ../examples/usb_fs/usb_fs.asm
+    program: ./usb_fs/usb_fs.asm
 
   - id: 1
     name: usb_fs_rx
-    program: ../examples/usb_fs/usb_fs_rx.asm
+    program: ./usb_fs/usb_fs_rx.asm
     pins:
       rx: uio2           # USB D+ input into Core 1 HS_PHY RX
       aux: uio3          # USB D- input for true SE0 (D+=0, D-=0) EOP detection

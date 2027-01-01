@@ -23,10 +23,10 @@ pads:
 cores:
   - id: 0
     name: uart_tx
-    program: ../examples/uart/uart_tx.asm
+    program: ./uart_tx.asm
 
   - id: 1
     name: uart_rx
-    program: ../examples/uart/uart_rx.asm
+    program: ./uart_rx.asm
     pins:
       rx: ui6            # Core 1 UART RX input

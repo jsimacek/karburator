@@ -33,23 +33,23 @@ pads:
 cores:
   - id: 0
     name: eth0_tx
-    program: ../examples/eth10b/eth10b_tx.asm
+    program: ./eth10b/eth10b_tx.asm
   - id: 1
     name: eth0_rx
-    program: ../examples/eth10b/eth10b_rx.asm
+    program: ./eth10b/eth10b_rx.asm
     pins: { rx: uio2 }
   - id: 2
     name: uart_tx
-    program: ../examples/uart/uart_tx.asm
+    program: ./uart/uart_tx.asm
   - id: 3
     name: uart_rx
-    program: ../examples/uart/uart_rx.asm
+    program: ./uart/uart_rx.asm
     pins: { rx: ui6 }
   - id: 4
     name: spi_master
-    program: ../examples/spi/spi_master.asm
+    program: ./spi/spi_master.asm
     pins: { rx: ui7 }
   - id: 5
     name: ts_capture
-    program: ../examples/ts_capture/ts_capture.asm
+    program: ./ts_capture/ts_capture.asm
     pins: { rx: uio2 }   # free input fan-out shares Eth0 RX pad
