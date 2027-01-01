@@ -1,9 +1,0 @@
-# running in core/src/
-read -formal hs_phy.v
-read -formal core.sv
-prep -top core
-
-hierarchy -smtcheck
-rename -witness
-write_jny -no-connections ../model/design.json
-write_rtlil ../model/design.il
