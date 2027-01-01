@@ -20,8 +20,8 @@ $(CORE_PAIR_DIR)/lef/core_pair.lef:
 
 $(OUT_DIR)/.done: $(STAMP_EDA) $(CORE_PAIR_DIR)/lef/core_pair.lef pnr/config.json
 	@mkdir -p $(OUT_DIR)
-	$(DOCKER_EDA) librelane --pdk $(PDK) --force-run-dir /workspace/silicon/$(MACRO)/$(OUT_DIR) \
-		/workspace/silicon/$(MACRO)/pnr/config.json
+	$(DOCKER_EDA) librelane --pdk $(PDK) --force-run-dir silicon/$(MACRO)/$(OUT_DIR) \
+		silicon/$(MACRO)/pnr/config.json
 	@touch $@
 
 precheck: $(STAMP_EDA) $(OUT_DIR)/.done

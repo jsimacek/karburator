@@ -143,7 +143,7 @@ module core (
   wire        phy_crc_err;
   wire        phy_arb_lost;
   wire        phy_eof;
-  wire [31:0] phy_crc_val;
+  wire [31:0] phy_crc_val = 32'd0;
 
   hs_phy u_hs_phy (
       .clk          (clk),
@@ -152,11 +152,9 @@ module core (
       .phy_cfg1     (phy_cfg1),
       .phy_cfg2     (phy_cfg2),
       .phy_cfg3     (phy_cfg3),
-      .phy_cfg4     (phy_cfg4),
       .cmd_valid    (phy_cmd_valid),
       .cmd_sub      (phy_cmd_sub),
       .cmd_arg      (phy_cmd_arg),
-      .crc_ext_bit  (out_shift_dir ? osr[0] : osr[15]),
       .tx_pop       (phy_tx_pop),
       .tx_data      (buf_tx_data),
       .tx_empty     (buf_tx_empty),
@@ -171,8 +169,7 @@ module core (
       .phy_busy     (phy_busy),
       .phy_crc_err  (phy_crc_err),
       .phy_arb_lost (phy_arb_lost),
-      .phy_eof      (phy_eof),
-      .phy_crc_val  (phy_crc_val)
+      .phy_eof      (phy_eof)
   );
 
   // Pin & buffer muxing between PIO and HS_PHY

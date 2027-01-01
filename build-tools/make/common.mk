@@ -2,6 +2,7 @@
 # Every container runs strictly as the invoking host user (--user UID:GID).
 # Every bind-mount dir is created on the host before `docker run` so Docker
 # never creates root-owned directories.
+.SHELLFLAGS := -eu -c
 
 PDK            ?= ihp-sg13cmos5l
 PDK_ROOT       ?= $(ROOT_DIR)/silicon/build/pdk
@@ -38,6 +39,7 @@ DOCKER_HARDCAML = mkdir -p $(DUNE_CACHE) && docker run --rm --user $(UID_GID) \
 	-w /workspace \
 	$(IMG_HARDCAML)
 
+DOCKER_WORKDIR ?= /workspace
 DOCKER_EDA = mkdir -p $(PDK_ROOT) && docker run --rm --user $(UID_GID) \
 	-e HOME=/tmp \
 	-e PDK=$(PDK) \
@@ -45,7 +47,7 @@ DOCKER_EDA = mkdir -p $(PDK_ROOT) && docker run --rm --user $(UID_GID) \
 	-e PYTHONPATH=/workspace/build-tools/librelane \
 	-v $(ROOT_DIR):/workspace \
 	-v $(PDK_ROOT):$(PDK_ROOT) \
-	-w /workspace \
+	-w $(DOCKER_WORKDIR) \
 	$(IMG_EDA)
 
 DOCKER_PRECHECK = mkdir -p $(PDK_ROOT) $(PRECHECK_OUT)/reports && docker run --rm --user $(UID_GID) \

@@ -19,7 +19,7 @@ flatten; opt -full; techmap; opt -fast; setundef -zero; opt_clean
 [files]
 dual_latch_formal.v
 sram_formal.v
-hs_phy.v
-core.v
-circ_buf_pair.v
+../../hs_phy/build/rtl/hs_phy.v
+../../core/build/rtl/core.v
+../../circ_buf_pair/build/rtl/circ_buf_pair.v
 core_pair.sv

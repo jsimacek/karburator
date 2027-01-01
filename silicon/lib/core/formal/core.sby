@@ -11,5 +11,5 @@ read -formal core.sv
 prep -top core
 
 [files]
-hs_phy.v
+../../hs_phy/build/rtl/hs_phy.v
 core.sv

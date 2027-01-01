@@ -1,10 +1,8 @@
 FROM ghcr.io/librelane/librelane:3.1.0rc1
 
-# Single EDA image for LibreLane, verification (iverilog/verilator/cocotb/sby),
-# and official Tiny Tapeout precheck (klayout/yosys/gdstk).
-RUN pip3 install --no-cache-dir --break-system-packages \
-      cocotb==2.1.0 pytest gdstk pyyaml \
- && ln -sf "$(command -v yosys)" /usr/local/bin/yowasp-yosys
+# librelane:3.1.0rc1 already ships yosys, sby, klayout (CLI + Python),
+# iverilog, verilator, and PyYAML. Add the yowasp-yosys alias for TT precheck.
+RUN mkdir -p /usr/local/bin && ln -sf "$(command -v yosys)" /usr/local/bin/yowasp-yosys
 
 ENV HOME=/tmp \
     PDK=ihp-sg13cmos5l
