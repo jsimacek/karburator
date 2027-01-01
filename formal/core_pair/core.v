@@ -11,12 +11,7 @@
 
 `default_nettype none
 
-module core #(
-    parameter HAS_HS_PHY   = 1,
-    parameter HAS_TX_ENC   = 1,
-    parameter HAS_RX_DEC   = 1,
-    parameter HAS_CRC15_16 = 1
-) (
+module core (
     input  wire        clk,
     input  wire        rst_n,
 
@@ -76,6 +71,7 @@ module core #(
   reg [7:0]  timeout_cfg;
   reg [7:0]  irq_wm;
   reg [7:0]  phy_cfg0, phy_cfg1, phy_cfg2, phy_cfg3;
+  reg [2:0]  phy_cfg4;
 
   assign cfg_buf_split  = mem_cfg[0];
   assign cfg_buf_dir    = mem_cfg[1];
@@ -90,7 +86,7 @@ module core #(
   wire       autopush_en   = exec_cfg[4];
   wire       autopull_en   = exec_cfg[5];
   wire       jmp_pin_sel   = exec_cfg[6]; // 0=rx_in, 1=aux_in
-  wire       hs_phy_en     = exec_cfg[7] && (HAS_HS_PHY != 0);
+  wire       hs_phy_en     = exec_cfg[7];
 
   wire [2:0] status_sel    = cond_cfg[2:0];
   wire       wait_edge_en  = cond_cfg[3];
@@ -143,26 +139,24 @@ module core #(
   wire       phy_tx_d_w;
   wire       phy_side0_w;
   wire       phy_oe_w;
-  wire       phy_busy;
-  wire       phy_crc_err;
-  wire       phy_arb_lost;
-  wire       phy_eof;
+  wire        phy_busy;
+  wire        phy_crc_err;
+  wire        phy_arb_lost;
+  wire        phy_eof;
+  wire [31:0] phy_crc_val;
 
-  hs_phy #(
-      .HAS_HS_PHY   (HAS_HS_PHY),
-      .HAS_TX_ENC   (HAS_TX_ENC),
-      .HAS_RX_DEC   (HAS_RX_DEC),
-      .HAS_CRC15_16 (HAS_CRC15_16)
-  ) u_hs_phy (
+  hs_phy u_hs_phy (
       .clk          (clk),
       .rst_n        (rst_n),
       .phy_cfg0     (phy_cfg0),
       .phy_cfg1     (phy_cfg1),
       .phy_cfg2     (phy_cfg2),
       .phy_cfg3     (phy_cfg3),
+      .phy_cfg4     (phy_cfg4),
       .cmd_valid    (phy_cmd_valid),
       .cmd_sub      (phy_cmd_sub),
       .cmd_arg      (phy_cmd_arg),
+      .crc_ext_bit  (out_shift_dir ? osr[0] : osr[15]),
       .tx_pop       (phy_tx_pop),
       .tx_data      (buf_tx_data),
       .tx_empty     (buf_tx_empty),
@@ -177,7 +171,8 @@ module core #(
       .phy_busy     (phy_busy),
       .phy_crc_err  (phy_crc_err),
       .phy_arb_lost (phy_arb_lost),
-      .phy_eof      (phy_eof)
+      .phy_eof      (phy_eof),
+      .phy_crc_val  (phy_crc_val)
   );
 
   // Pin & buffer muxing between PIO and HS_PHY
@@ -351,6 +346,11 @@ module core #(
       5'h15: csr_rdata = phy_cfg1;
       5'h16: csr_rdata = phy_cfg2;
       5'h17: csr_rdata = phy_cfg3;
+      5'h18: csr_rdata = phy_crc_val[7:0];
+      5'h19: csr_rdata = phy_crc_val[15:8];
+      5'h1A: csr_rdata = phy_crc_val[23:16];
+      5'h1B: csr_rdata = phy_crc_val[31:24];
+      5'h1C: csr_rdata = {5'd0, phy_cfg4};
       default: csr_rdata = 8'h00;
     endcase
   end
@@ -371,6 +371,7 @@ module core #(
       phy_cfg1      <= 8'd0;
       phy_cfg2      <= 8'd0;
       phy_cfg3      <= 8'd0;
+      phy_cfg4      <= 3'd0;
 
       pc            <= 8'd0;
       ir_hold       <= 16'd0;
@@ -438,6 +439,7 @@ module core #(
           5'h15: phy_cfg1       <= csr_wdata;
           5'h16: phy_cfg2       <= csr_wdata;
           5'h17: phy_cfg3       <= csr_wdata;
+          5'h1C: phy_cfg4       <= csr_wdata[2:0];
           default: ;
         endcase
       end
@@ -671,10 +673,23 @@ module core #(
 
               3'b111: begin // PHY / SYS
                 case (oper[7:5])
-                  3'b000, 3'b001, 3'b010, 3'b011: begin
+                  3'b000, 3'b001, 3'b011: begin
                     phy_cmd_valid <= 1'b1;
                     phy_cmd_sub   <= oper[7:5];
                     phy_cmd_arg   <= oper[4:0];
+                  end
+                  3'b010: begin // PHY_CRC (RD_LO/RD_HI handled locally in core -> ISR)
+                    if (oper[4:0] == 5'h11) begin
+                      isr     <= phy_crc_val[15:0];
+                      isr_cnt <= 5'd16;
+                    end else if (oper[4:0] == 5'h12) begin
+                      isr     <= phy_crc_val[31:16];
+                      isr_cnt <= 5'd16;
+                    end else begin
+                      phy_cmd_valid <= 1'b1;
+                      phy_cmd_sub   <= 3'b010;
+                      phy_cmd_arg   <= oper[4:0];
+                    end
                   end
                   3'b100: begin // SYS (oper[1] clears sticky status flags; oper[0] reserved)
                     if (oper[1]) begin

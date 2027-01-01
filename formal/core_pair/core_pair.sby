@@ -14,7 +14,7 @@ read -formal circ_buf_pair.v
 read -formal core_pair.sv
 delete latch_bank_16x9 latch_stage latch_reg
 prep -top core_pair
-flatten; opt -full; setundef -zero
+flatten; opt -full; techmap; opt -fast; setundef -zero; opt_clean
 
 [files]
 dual_latch_formal.v
