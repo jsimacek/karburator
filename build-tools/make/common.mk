@@ -1,0 +1,47 @@
+# Shared Make definitions for Karburator (make + docker only).
+# Every container runs strictly as the invoking host user (--user UID:GID).
+# Every bind-mount dir is created on the host before `docker run` so Docker
+# never creates root-owned directories.
+
+PDK            ?= ihp-sg13cmos5l
+PDK_ROOT       ?= $(ROOT_DIR)/silicon/build/pdk
+DUNE_CACHE     ?= $(ROOT_DIR)/silicon/build/dune
+COMPONENT_DIR  ?= $(ROOT_DIR)/silicon
+TT_SUPPORT_DIR ?= $(shell realpath $(ROOT_DIR)/tt 2>/dev/null || echo $(HOME)/git/tt-support-tools)
+
+HOST_UID       := $(shell id -u)
+HOST_GID       := $(shell id -g)
+UID_GID        := $(HOST_UID):$(HOST_GID)
+
+IMG_HARDCAML   ?= karburator-hardcaml:local
+IMG_EDA        ?= karburator-eda:local
+
+DOCKER_HARDCAML = mkdir -p $(DUNE_CACHE) && docker run --rm --user $(UID_GID) \
+	-e HOME=/tmp \
+	-e OPAMROOT=/home/opam/.opam \
+	-e DUNE_BUILD_DIR=/cache/dune \
+	-v $(ROOT_DIR):/workspace \
+	-v $(DUNE_CACHE):/cache/dune \
+	-w /workspace/silicon \
+	$(IMG_HARDCAML)
+
+DOCKER_EDA = mkdir -p $(PDK_ROOT) && docker run --rm --user $(UID_GID) \
+	-e HOME=/tmp \
+	-e PDK=$(PDK) \
+	-e PDK_ROOT=$(PDK_ROOT) \
+	-e PYTHONPATH=/workspace/build-tools/librelane \
+	-v $(ROOT_DIR):/workspace \
+	-v $(PDK_ROOT):$(PDK_ROOT) \
+	-w /workspace \
+	$(IMG_EDA)
+
+DOCKER_PRECHECK = mkdir -p $(PDK_ROOT) $(PRECHECK_OUT)/reports && docker run --rm --user $(UID_GID) \
+	-e HOME=/tmp \
+	-e PDK=$(PDK) \
+	-e PDK_ROOT=$(PDK_ROOT) \
+	-v $(ROOT_DIR):/workspace \
+	-v $(PDK_ROOT):$(PDK_ROOT):ro \
+	-v $(TT_SUPPORT_DIR):/tt:ro \
+	-v $(PRECHECK_OUT)/reports:/tt/precheck/reports \
+	-w /tt/precheck \
+	$(IMG_EDA) python3 precheck.py
