@@ -8,7 +8,7 @@ let () =
     eprintf "FAIL: test_uart: %s\n" msg;
     Stdlib.exit 1
   in
-  let bundle = Asm.build_bundle "../uart_115200.yaml" in
+  let bundle = Asm.build_bundle "uart_115200.yaml" in
   if not (String.equal bundle.name "uart_115200") then
     fail (Printf.sprintf "unexpected bundle name %S" bundle.name);
   if List.length bundle.cores <> 2 then

@@ -1,4 +1,4 @@
 (test
  (name test_uart)
- (deps ../uart_115200.yaml (glob_files ../*.asm))
+ (deps uart_115200.yaml (glob_files ../*.asm))
  (libraries base stdio karburator_isa karburator_asm))
