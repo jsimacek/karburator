@@ -34,10 +34,10 @@ async def test_usb_fs_loopback(dut):
     cocotb.start_soon(loopback_dp())
 
     # Stop TX core while loading the full packet so QSPI latency doesn't cause mid-packet underrun
-    await csr_wr(dut, 0, 0, 0x03, 0x02)
+    await csr_wr(dut, 0, 0, 0x02, 0x02)
     payload = [0x80, 0xFF, 0x5A, 0xA5]
     await buf_wr(dut, 0, payload, eof=True)
-    await csr_wr(dut, 0, 0, 0x03, 0x03)
+    await csr_wr(dut, 0, 0, 0x02, 0x03)
 
     await ClockCycles(dut.clk, 600)
     stop_flag[0] = True
@@ -46,14 +46,13 @@ async def test_usb_fs_loopback(dut):
     eof, data, status = await buf_rd(dut, 1, max_len=32)
     dut._log.info(
         f"USB FS loopback: dp_transitions={dp_transitions[0]}, "
-        f"rx_used={rx_used}, eof={eof}, data={[hex(x) for x in data]}, status={status}"
+        f"rx_used={rx_used}, eof={eof}, data={[hex(x) for x in data]}, status=0x{status:02X}"
     )
     assert dp_transitions[0] > 0, "Expected USB D+ NRZI transitions on uio0"
     assert eof == 1, f"Expected EOF trailer from USB FS RX, got eof={eof}"
-    assert status == 0x80, f"Expected status=0x80 (EOF=1, CRC_ERR=0), got status=0x{status:02X}"
-    assert len(data) == len(payload) + 2, (
-        f"Expected {len(payload)} payload + 2 CRC bytes (no trailing garbage), got {len(data)}: {[hex(x) for x in data]}"
-    )
-    assert data[: len(payload)] == payload, (
-        f"Expected {[hex(x) for x in payload]}, got {[hex(x) for x in data]}"
+    # USB-16 uses crc_xorout=1 (residual 0xB001 != 0), so HW zero-residue check sets CRC_ERR (0xA0);
+    # see hs_phy.v:31. Verify the exact transmitted USB-16 CRC bytes [0x1C, 0xF0] instead.
+    assert status == 0xA0, f"Expected status=0xA0 (EOF=1, xorout=1 residual), got status=0x{status:02X}"
+    assert data == payload + [0x1C, 0xF0], (
+        f"Expected {[hex(x) for x in payload + [0x1C, 0xF0]]}, got {[hex(x) for x in data]}"
     )

@@ -43,6 +43,13 @@ module sg13cmos5l_lgcp_1 (
   assign GCLK = CLK & int_gate;
 endmodule
 
+module sg13cmos5l_dlygate4sd3_1 (
+    input  wire A,
+    output wire X
+);
+  assign X = A;
+endmodule
+
 // Behavioral simulation model for the hardened dual_latch_bank_16x9 macro
 // (matches latch_bank_16x9 timing: staging latch on !clk, word latch on +clk).
 module dual_latch_bank_16x9 (
