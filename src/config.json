@@ -3,8 +3,8 @@
   "CLOCK_PERIOD": 16.67,
   "VDD_PIN": "VPWR",
   "GND_PIN": "VGND",
-  "PNR_SDC_FILE": "dir::../macros/top_macro/top_macro.sdc",
-  "SIGNOFF_SDC_FILE": "dir::../macros/top_macro/top_macro.sdc",
+  "PNR_SDC_FILE": "dir::../silicon/tt_um_karburator/pnr/tt_um_karburator.sdc",
+  "SIGNOFF_SDC_FILE": "dir::../silicon/tt_um_karburator/pnr/tt_um_karburator.sdc",
   "FP_SIZING": "absolute",
   "RT_MAX_LAYER": "Metal4",
   "GRT_LAYER_ADJUSTMENTS": [
@@ -38,7 +38,7 @@
         "dir::../legacy/artifacts/core_pair/core_pair.lef"
       ],
       "vh": [
-        "dir::../macros/top_macro/core_pair_bb.v"
+        "dir::../legacy/artifacts/core_pair/core_pair_bb.v"
       ],
       "lib": {
         "nom_typ_1p20V_25C": [

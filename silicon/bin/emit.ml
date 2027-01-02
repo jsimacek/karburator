@@ -28,6 +28,17 @@ module Cp_c =
 module Top_c =
   Circuit.With_interface (Karburator_top.Top.I) (Karburator_top.Top.O)
 
+let print_blackbox ~name (module I : Interface.S) (module O : Interface.S) =
+  let fmt_port dir (p, w) =
+    if w = 1 then Printf.sprintf "    %s wire        %s" dir p
+    else Printf.sprintf "    %s wire [%d:0]  %s" dir (w - 1) p
+  in
+  let ports =
+    List.map (I.to_list I.port_names_and_widths) ~f:(fmt_port "input ")
+    @ List.map (O.to_list O.port_names_and_widths) ~f:(fmt_port "output")
+  in
+  Stdio.printf "(* blackbox *)\nmodule %s (\n%s\n);\nendmodule\n" name (String.concat ~sep:",\n" ports)
+
 let () =
   match Sys.get_argv () with
   | [| _; "top" |] ->
@@ -37,6 +48,11 @@ let () =
         (Karburator_top.Top.create ~num_pairs:4 ~use_blackbox:true)
     in
     Rtl.print Verilog c
+  | [| _; "core_pair_bb" |] ->
+    print_blackbox
+      ~name:"core_pair"
+      (module Karburator_core_pair.Core_pair.I)
+      (module Karburator_core_pair.Core_pair.O)
   | [| _; "core_pair" |] ->
     let c =
       Cp_c.create_exn

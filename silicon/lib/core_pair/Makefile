@@ -5,7 +5,13 @@ include $(abspath ../../../build-tools/make/submod.mk)
 OUT_DIR   := build/pnr
 LATCH_DIR := $(LIB_DIR)/dual_latch_bank_16x9/build/pnr/final
 
-.PHONY: build
+.PHONY: build gen-bb
+gen: gen-bb
+
+gen-bb: $(STAMP_HARDCAML)
+	@mkdir -p build/rtl
+	$(DOCKER_HARDCAML) dune exec -- karburator_hc_emit core_pair_bb > build/rtl/core_pair_bb.v
+
 build: $(OUT_DIR)/.done
 
 $(LATCH_DIR)/lef/dual_latch_bank_16x9.lef:

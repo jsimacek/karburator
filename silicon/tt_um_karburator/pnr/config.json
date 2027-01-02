@@ -78,8 +78,8 @@
   ],
   "CLOCK_PORT": "clk",
   "CLOCK_PERIOD": 16.67,
-  "PNR_SDC_FILE": "dir::top_macro.sdc",
-  "SIGNOFF_SDC_FILE": "dir::top_macro.sdc",
+  "PNR_SDC_FILE": "dir::tt_um_karburator.sdc",
+  "SIGNOFF_SDC_FILE": "dir::tt_um_karburator.sdc",
   "FP_SIZING": "absolute",
   "DIE_AREA": "0 0 1724.16 710.64",
   "FP_DEF_TEMPLATE": "dir::../../tt/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def",
@@ -117,7 +117,7 @@
         "dir::../../runs/core_pair_phy_v21/final/lef/core_pair.lef"
       ],
       "vh": [
-        "dir::core_pair_bb.v"
+        "dir::../../lib/core_pair/build/rtl/core_pair_bb.v"
       ],
       "lib": {
         "nom_typ_1p20V_25C": [

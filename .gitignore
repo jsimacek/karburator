@@ -18,7 +18,4 @@ teros.yml
 *.vvp
 *.log
 vis/
-hardcaml/_build/
 build/
-# SymbiYosys build outputs
-formal/*/*/

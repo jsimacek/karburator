@@ -33,6 +33,7 @@ precheck:
 
 export-tt: gen
 	cp -f silicon/tt_um_karburator/build/rtl/tt_um_karburator.v     src/project.v
+	cp -f silicon/lib/core_pair/build/rtl/core_pair_bb.v            src/core_pair_bb.v
 	cp -f silicon/lib/qspi_slave_async/build/rtl/qspi_slave_async.v src/qspi_slave_async.v
 	cp -f silicon/lib/pin_crossbar/build/rtl/pin_crossbar.v         src/pin_crossbar.v
 	cp -f silicon/lib/circ_buf_pair/build/rtl/circ_buf_pair.v       src/circ_buf_pair.v
